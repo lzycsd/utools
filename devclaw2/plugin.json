@@ -1,0 +1,17 @@
+{
+  "name": "DevClaw",
+  "version": "1.3.0",
+  "description": "开发者工具集 - 提供大小写转换、代码格式化、Base64编码/解码、时间戳转换、JSON工具等功能",
+  "author": "lzycsd",
+  "homepage": "https://github.com/lzycsd/utools",
+  "main": "index.html",
+  "icon": "logo.png",
+  "features": [
+    {
+      "code": "devclaw",
+      "explain": "开发者工具集",
+      "cmds": ["devclaw", "开发者工具", "工具集"]
+    }
+  ],
+  "preload": "preload.js"
+}
