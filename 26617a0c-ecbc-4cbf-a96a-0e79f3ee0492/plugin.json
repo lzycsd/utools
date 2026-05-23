@@ -1,0 +1,28 @@
+{
+  "main": "index.html",
+  "logo": "logo.png",
+  "preload": "preload.js",
+  "features": [
+    {
+      "code": "case-convert",
+      "explain": "大小写转换1111 - 快速转换文本的大小写",
+      "cmds": [
+        {
+          "type": "text",
+          "label": "大小写转换11"
+        }
+      ]
+    },
+    {
+      "code": "format-json-xml",
+      "explain": "JSON&XML格式化 - 格式化JSON或XML字符串",
+      "cmds": [
+        {
+          "type": "text",
+          "label": "格式化"
+        }
+      ]
+    }
+  ],
+  "aiTaskId": "26617a0c-ecbc-4cbf-a96a-0e79f3ee0492"
+}
