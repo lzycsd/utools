@@ -1,13 +1,152 @@
 DevClaw 更新日志
 ================
 
-版本号规则：YY.M.N（年份.月份.当月第N次更新）
+版本号规则：遵循语义化版本控制（Semantic Versioning 2.0.0）
+- 版本格式：MAJOR.MINOR.PATCH，例如 v1.0.2
+- MAJOR（主版本号）：当做了不兼容的 API 修改时递增
+- MINOR（次版本号）：当做了向下兼容的功能性新增时递增
+- PATCH（修订号）：当做了向下兼容的问题修正时递增
+- 参考文档：https://semver.org/lang/zh-CN/
+
+────────────────────────────────────────────────
+2026-05-24
+────────────────────────────────────────────────
+
+v1.3.0
+
+【新增】
+- 收藏夹叶子节点增加三点菜单按钮和右键菜单，支持编辑、上移、下移、删除操作
+- 编辑对话框可查看原始功能名称（只读）和修改备注名称
+- 文件夹重命名也改用编辑对话框，与叶子节点编辑体验统一
+
+v1.2.1
+
+【改进】
+- 收藏弹窗增加"功能名称"只读展示行，方便用户对照原名填写备注名
+
+v1.2.0
+
+【新增】
+- 收藏时支持自定义备注名，收藏弹窗顶部增加备注名输入框，placeholder 显示工具原名，留空则使用原名
+- 收藏夹列表中优先显示自定义备注名
+
+v1.1.11
+
+【修复】
+- 修复点击一级目录时未自动打开第一个叶子节点的问题
+
+v1.1.10
+
+【新增】
+- 收藏夹支持拖动子项到其他文件夹头部实现跨文件夹移动，拖入时文件夹头部高亮提示
+
+v1.1.9
+
+【修复】
+- 修复收藏弹窗选择文件夹后不自动关闭的问题（addFavorite 修改响应式数据触发弹窗重绘干扰 v-if 卸载，改为先关闭弹窗再 nextTick 延迟修改数据）
+
+v1.1.8
+
+【修复】
+- 修复收藏弹窗选择文件夹或创建并收藏后弹窗未自动关闭的问题
+
+v1.1.7
+
+【修复】
+- 修复"创建并收藏"按钮只创建文件夹但未执行收藏和关闭弹窗的问题（子组件内修改响应式数据后 emit 事件丢失，改为由父组件统一处理创建+收藏+关闭流程）
+
+v1.1.6
+
+【改进】
+- 收藏弹窗重新设计：底部直接显示"新建文件夹并收藏"输入区域，输入名称后点击"创建并收藏"一步完成新建+收藏，无需先新建再选择
+- 点击上方已有文件夹同样直接完成收藏并关闭弹窗
+
+v1.1.5
+
+【修复】
+- 修复收藏时无法新建分组的问题（FolderSelectModal 缺少新建文件夹入口）
+- 修复收藏夹删除、重命名、移动文件夹功能无法使用的问题（provide 缺少 renameFavoriteFolder/deleteFavoriteFolder/moveFavoriteFolderUp/moveFavoriteFolderDown 函数）
+- 修复通知组件渲染报错的问题（provide 缺少 notifications 对象）
+
+【新增】
+- 收藏夹内收藏项支持拖动排序（同文件夹内排序、跨文件夹移动）
+
+v1.1.4
+
+【改进】
+- 存储层从 utools.db（底层文档 API）迁移至 utools.dbStorage（高层键值 API），自动管理 _rev 版本号，消除手动 _rev 管理的冲突风险
+- 消除 db + localStorage 双写策略，改为单一数据源，避免两处存储数据不一致
+- localStorage 仅作为非 uTools 环境（开发调试）的兜底方案
+
+v1.1.3
+
+【修复】
+- 修复设置页面更新日志无法展开查看的问题（CHANGELOG 数据非响应式，点击版本号无反应）
+- 修复更新日志条目圆点颜色不生效的问题（CSS 类名 improve/fix 与数据不匹配）
+
+【改进】
+- 补充 CHANGELOG 数据：新增 v1.1.0、v1.1.1、v1.1.2 版本记录
+
+v1.1.2
+
+【改进】
+- 清理旧架构冗余文件：index.html、index.js、lib/lucide.min.js
+
+v1.1.1
+
+【修复】
+- 修复 package.json 版本号与 plugin.json/constants.js 不一致的问题
+- 修复 plugin.json 缺少 JSON 工具搜索入口的问题（新增 json/JSON 指令）
+- 修复 useUtools dbGet 对 utools.db 数据双重解析的问题
+- 修复 FrequentList 高频页面图标无法渲染的问题（getIcon 返回字符串而非组件）
+- 修复 FavoritesList 收藏页面图标无法渲染的问题（同上）
+- 修复 TreeItem 目录排序绕过响应式系统直接读取 localStorage 的问题，改用 inject('settings')
+- 修复 useNotification 通知定时器未清理导致新通知被旧定时器误关的问题
+
+【改进】
+- useHosts 依赖注入（useNotification/useToolUsage）移至模块顶层，语义更清晰
+- FavoritesList 收藏夹菜单功能实现：支持重命名、上移、下移、删除文件夹
+- FavoritesList 右键菜单和三点菜单使用 Lucide 图标（Pencil/ArrowUp/ArrowDown/Trash2）
+- 清理旧架构冗余文件：lib/lucide.min.js、根目录 index.html/index.js、test_debug.js/test_format.js
+
+v1.1.0
+
+【新增】
+- 采用 Vue 3 + Vite 工程化架构，替代原有纯 HTML/JS/CSS 架构
+- 引入 Vue 3 Composition API + script setup 组件化开发模式
+- 引入 lucide-vue-next 图标库替代 CDN 方式加载 Lucide Icons
+- 创建 composables 组合式函数体系（useUtools、useFavorites、useToolUsage、useSettings、useNotification、useHosts）
+- 创建 utils 工具函数模块（constants、formatters、jsonTools）
+- 创建 15 个 Vue 组件（TreeItem、FavoritesList、FrequentList、CasePanel、FormatPanel、JsonPanel、Base64Panel、TimestampPanel、HostsPanel、NotificationArea、SettingsModal、PromptDialog、ConfirmDialog、FolderSelectModal）
+- Vite 构建配置，自动复制 plugin.json、preload.js、logo.png 到 dist/ 目录
+- 支持 npm run dev 开发热更新和 npm run build 生产构建
+
+【改进】
+- 项目源码迁移至 src/ 目录，构建输出至 dist/ 目录
+- 通过 provide/inject 实现跨组件状态共享
+- 版本号从 1.0.2 递增至 1.1.0（MINOR：向下兼容的功能性新增）
 
 ────────────────────────────────────────────────
 2026-05-23
 ────────────────────────────────────────────────
 
-v26.5.16
+v1.0.2
+
+【改进】
+- 采用语义化版本控制规范（Semantic Versioning 2.0.0）
+- 版本号格式从 YY.M.N 改为 MAJOR.MINOR.PATCH
+- 参考文档：https://semver.org/lang/zh-CN/
+
+v1.0.1
+
+【修复】
+- 统一版本号：plugin.json、APP_VERSION、CHANGELOG 三处版本号保持一致
+- plugin.json 增加 pluginSetting 配置（single: true, height: 544）
+- plugin.json 增加 hosts-manager 功能入口（指令：hosts、hosts文件）
+- plugin.json 更新 description 增加 Hosts文件管理描述
+- 将 about 页面的 emoji 图标（🦞）替换为 Lucide 图标（terminal），符合图标规范
+
+v26.5.17
 
 【修复】
 - 将 Lucide Icons 从 CDN 引用改为本地引用，解决 utools 应用市场审核不通过的问题

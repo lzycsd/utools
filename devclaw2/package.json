@@ -1,0 +1,22 @@
+{
+  "name": "devclaw",
+  "private": true,
+  "version": "1.3.0",
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "preview": "vite preview",
+    "release:patch": "node bump.js patch",
+    "release:minor": "node bump.js minor",
+    "release:major": "node bump.js major"
+  },
+  "dependencies": {
+    "vue": "^3.5.34"
+  },
+  "devDependencies": {
+    "@vitejs/plugin-vue": "^6.0.7",
+    "lucide-vue-next": "^1.0.0",
+    "vite": "^8.0.14"
+  }
+}
