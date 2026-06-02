@@ -12,7 +12,7 @@
       </span>
     </div>
     <div v-if="hasChildren && expanded" class="tree-children expanded">
-      <TreeItem v-for="child in sortedChildren" :key="child.id" :item="child" :level="level + 1" :parent-id="item.id" :active-tool="activeTool" :active-sub-tool="activeSubTool" :favorited-ids="favoritedIds" @select="(id) => $emit('select', item.id, id)" @toggle-fav="$emit('toggle-fav', $event)" />
+      <TreeItem v-for="child in sortedChildren" :key="child.id" :item="child" :level="level + 1" :parent-id="item.id" :active-menu-item-id="activeMenuItemId" :favorited-ids="favoritedIds" @select="(id) => $emit('select', item.id, id)" @toggle-fav="$emit('toggle-fav', $event)" />
     </div>
   </div>
 </template>
@@ -37,7 +37,7 @@ const iconMap = {
 
 const props = defineProps({
   item: Object, level: { type: Number, default: 1 }, parentId: String,
-  activeTool: String, activeSubTool: String, favoritedIds: Set
+  activeMenuItemId: String, favoritedIds: Set
 })
 const emit = defineEmits(['select', 'toggle-fav'])
 
@@ -61,9 +61,7 @@ const isLeaf = computed(() => !hasChildren.value)
 const iconComponent = computed(() => iconMap[props.item.icon] || FileText)
 
 const isActive = computed(() => {
-  if (props.activeSubTool && props.item.id === props.activeSubTool) return true
-  if (!props.activeSubTool && props.item.id === props.activeTool) return true
-  return false
+  return props.activeMenuItemId && props.item.id === props.activeMenuItemId
 })
 
 const sortedChildren = computed(() => {

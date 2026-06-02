@@ -69,6 +69,7 @@ function createAndSelect() {
 
 onMounted(async () => {
   await nextTick()
+  aliasName.value = defaultName.value
   aliasInput.value?.focus()
 })
 </script>

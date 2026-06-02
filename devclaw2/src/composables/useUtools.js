@@ -5,7 +5,12 @@ export function useUtools() {
 
   function dbGet(key) {
     if (isUtools && window.utools.dbStorage) {
-      return window.utools.dbStorage.getItem(key)
+      const saved = window.utools.dbStorage.getItem(key)
+      if (saved === null || saved === undefined) return null
+      if (typeof saved === 'string') {
+        try { return JSON.parse(saved) } catch (e) { return null }
+      }
+      return saved
     }
     const saved = localStorage.getItem(key)
     if (saved) {
@@ -16,7 +21,7 @@ export function useUtools() {
 
   function dbPut(key, data) {
     if (isUtools && window.utools.dbStorage) {
-      window.utools.dbStorage.setItem(key, data)
+      window.utools.dbStorage.setItem(key, JSON.stringify(data))
     } else {
       localStorage.setItem(key, JSON.stringify(data))
     }

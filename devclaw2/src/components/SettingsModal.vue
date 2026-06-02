@@ -9,6 +9,7 @@
         <div class="settings-layout">
           <div class="settings-nav">
             <div class="settings-nav-item" :class="{ active: tab === 'general' }" @click="tab = 'general'"><WrenchIcon :size="14" /> 常规</div>
+            <div class="settings-nav-item" :class="{ active: tab === 'features' }" @click="tab = 'features'"><SlidersHorizontalIcon :size="14" /> 功能</div>
             <div class="settings-nav-item" :class="{ active: tab === 'about' }" @click="tab = 'about'"><InfoIcon :size="14" /> 关于 DevClaw</div>
           </div>
           <div v-if="tab === 'general'" class="settings-panel">
@@ -29,6 +30,15 @@
               <div class="settings-item">
                 <div class="settings-item-info"><div class="settings-item-label">收藏夹默认折叠方式</div><div class="settings-item-desc">设置收藏夹的默认全部折叠/全部展开</div></div>
                 <select v-model="settings.favoritesCollapseMode" class="settings-select"><option value="collapsed">全部折叠</option><option value="expanded">全部展开</option></select>
+              </div>
+            </div>
+          </div>
+          <div v-if="tab === 'features'" class="settings-panel">
+            <div class="settings-group">
+              <div class="settings-group-title">格式化合集</div>
+              <div class="settings-item">
+                <div class="settings-item-info"><div class="settings-item-label">JSON 工具默认主题</div><div class="settings-item-desc">设置 JSON 工具打开时使用的默认主题</div></div>
+                <select v-model="settings.jsonTheme" class="settings-select"><option value="light">Light</option><option value="dark">Dark</option><option value="darcula">Darcula</option></select>
               </div>
             </div>
           </div>
@@ -103,11 +113,12 @@
   <div v-if="showImportDialog" class="dialog-overlay" @click.self="showImportDialog = false">
     <div class="dialog-box" style="width: 500px; max-width: 90vw;">
       <div class="dialog-title">导入配置</div>
-      <div class="dialog-message" style="margin-bottom: 12px;">请粘贴之前导出的配置文件内容。</div>
+      <div class="dialog-message" style="margin-bottom: 12px;">请粘贴之前导出的配置文件内容，或从文件加载。</div>
       <textarea class="import-textarea" v-model="importJsonInput" placeholder="粘贴配置内容..." style="width: 100%; height: 200px; resize: none; font-family: monospace; font-size: 12px; padding: 8px; border: 1px solid #ddd; border-radius: 4px; margin-bottom: 12px;"></textarea>
       <div v-if="importError" class="import-error" style="color: #d32f2f; font-size: 13px; margin-bottom: 12px;">{{ importError }}</div>
       <div class="dialog-actions">
         <button class="dialog-btn" @click="showImportDialog = false">取消</button>
+        <button class="dialog-btn" @click="loadImportFile">从文件加载</button>
         <button class="dialog-btn dialog-btn-primary" @click="confirmImport">确认导入</button>
       </div>
     </div>
@@ -115,8 +126,8 @@
 </template>
 
 <script setup>
-import { ref, reactive, computed } from 'vue'
-import { Settings, Wrench, Info, Terminal, ScrollText } from 'lucide-vue-next'
+import { ref, reactive, computed, inject } from 'vue'
+import { Settings, Wrench, Info, Terminal, ScrollText, SlidersHorizontal } from 'lucide-vue-next'
 import { APP_VERSION, CHANGELOG } from '@/utils'
 import { useSettings } from '@/composables'
 
@@ -125,8 +136,11 @@ const WrenchIcon = Wrench
 const InfoIcon = Info
 const TerminalIcon = Terminal
 const ScrollTextIcon = ScrollText
+const SlidersHorizontalIcon = SlidersHorizontal
 
 const emit = defineEmits(['close'])
+
+const { showNotification } = inject('notification')
 
 const tab = ref('general')
 const { settings, saveSettings, resetSettings: reset, exportSettings, importSettings } = useSettings()
@@ -135,14 +149,16 @@ const initialValues = {
   defaultNavTab: settings.defaultNavTab,
   directorySortRule: settings.directorySortRule,
   directoryCollapseMode: settings.directoryCollapseMode,
-  favoritesCollapseMode: settings.favoritesCollapseMode
+  favoritesCollapseMode: settings.favoritesCollapseMode,
+  jsonTheme: settings.jsonTheme
 }
 
 const hasUnsavedChanges = computed(() => {
   return settings.defaultNavTab !== initialValues.defaultNavTab ||
     settings.directorySortRule !== initialValues.directorySortRule ||
     settings.directoryCollapseMode !== initialValues.directoryCollapseMode ||
-    settings.favoritesCollapseMode !== initialValues.favoritesCollapseMode
+    settings.favoritesCollapseMode !== initialValues.favoritesCollapseMode ||
+    settings.jsonTheme !== initialValues.jsonTheme
 })
 
 const showCloseConfirm = ref(false)
@@ -172,6 +188,7 @@ function discardAndClose() {
   settings.directorySortRule = initialValues.directorySortRule
   settings.directoryCollapseMode = initialValues.directoryCollapseMode
   settings.favoritesCollapseMode = initialValues.favoritesCollapseMode
+  settings.jsonTheme = initialValues.jsonTheme
   saveSettings()
   showCloseConfirm.value = false
   emit('close')
@@ -196,7 +213,9 @@ function confirmReset() {
   initialValues.directorySortRule = settings.directorySortRule
   initialValues.directoryCollapseMode = settings.directoryCollapseMode
   initialValues.favoritesCollapseMode = settings.favoritesCollapseMode
+  initialValues.jsonTheme = settings.jsonTheme
   showResetConfirm.value = false
+  showNotification('settings', '已恢复为默认设置', 'success')
 }
 
 function openExportDialog() {
@@ -204,20 +223,48 @@ function openExportDialog() {
   showExportDialog.value = true
 }
 
-function copyExportJson() {
-  window.utools.copyText(exportedJson.value)
+function copyExportJson(e) {
+  if (e) e.stopPropagation()
+  if (window.utools?.copyText) {
+    window.utools.copyText(exportedJson.value)
+  } else {
+    navigator.clipboard.writeText(exportedJson.value)
+  }
   showExportDialog.value = false
+  showNotification('settings', '配置已复制到剪贴板', 'success')
 }
 
-function downloadExportJson() {
-  const blob = new Blob([exportedJson.value], { type: 'application/json' })
-  const url = URL.createObjectURL(blob)
-  const a = document.createElement('a')
-  a.href = url
-  a.download = 'devclaw-settings.json'
-  a.click()
-  URL.revokeObjectURL(url)
-  showExportDialog.value = false
+function downloadExportJson(e) {
+  if (e) e.stopPropagation()
+  if (window.utools?.showSaveDialog) {
+    const defaultPath = window.utools.getPath('downloads') || ''
+    const savePath = window.utools.showSaveDialog({
+      title: '保存配置文件',
+      defaultPath: defaultPath ? `${defaultPath}/devclaw-settings.json` : 'devclaw-settings.json',
+      filters: [{ name: 'JSON 文件', extensions: ['json'] }]
+    })
+    if (savePath && window.utoolsApi?.writeFile) {
+      const success = window.utoolsApi.writeFile(savePath, exportedJson.value)
+      if (success) {
+        showExportDialog.value = false
+        showNotification('settings', '配置文件导出成功', 'success')
+      } else {
+        showNotification('settings', '配置文件导出失败', 'error')
+      }
+    }
+  } else {
+    const blob = new Blob([exportedJson.value], { type: 'application/json' })
+    const url = URL.createObjectURL(blob)
+    const a = document.createElement('a')
+    a.href = url
+    a.download = 'devclaw-settings.json'
+    document.body.appendChild(a)
+    a.click()
+    document.body.removeChild(a)
+    URL.revokeObjectURL(url)
+    showExportDialog.value = false
+    showNotification('settings', '配置文件导出成功', 'success')
+  }
 }
 
 function openImportDialog() {
@@ -226,14 +273,55 @@ function openImportDialog() {
   showImportDialog.value = true
 }
 
-function confirmImport() {
+function loadImportFile(e) {
+  if (e) e.stopPropagation()
+  if (window.utools?.showOpenDialog) {
+    const filePaths = window.utools.showOpenDialog({
+      title: '选择配置文件',
+      filters: [{ name: 'JSON 文件', extensions: ['json'] }],
+      properties: ['openFile']
+    })
+    if (filePaths && filePaths.length > 0 && window.utoolsApi?.readFile) {
+      const content = window.utoolsApi.readFile(filePaths[0])
+      if (content) {
+        importJsonInput.value = content
+        importError.value = ''
+      } else {
+        importError.value = '文件读取失败'
+      }
+    }
+  } else {
+    const input = document.createElement('input')
+    input.type = 'file'
+    input.accept = '.json,application/json'
+    input.onchange = (ev) => {
+      const file = ev.target.files[0]
+      if (!file) return
+      const reader = new FileReader()
+      reader.onload = (event) => {
+        importJsonInput.value = event.target.result
+        importError.value = ''
+      }
+      reader.onerror = () => {
+        importError.value = '文件读取失败'
+      }
+      reader.readAsText(file)
+    }
+    input.click()
+  }
+}
+
+function confirmImport(e) {
+  if (e) e.stopPropagation()
   const result = importSettings(importJsonInput.value)
   if (result.success) {
     initialValues.defaultNavTab = settings.defaultNavTab
     initialValues.directorySortRule = settings.directorySortRule
     initialValues.directoryCollapseMode = settings.directoryCollapseMode
     initialValues.favoritesCollapseMode = settings.favoritesCollapseMode
+    initialValues.jsonTheme = settings.jsonTheme
     showImportDialog.value = false
+    showNotification('settings', '配置导入成功', 'success')
   } else {
     importError.value = result.error
   }

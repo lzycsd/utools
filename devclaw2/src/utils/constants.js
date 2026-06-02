@@ -199,3 +199,15 @@ export function findItemById(items, id) {
   }
   return null
 }
+
+export function findMenuItemByToolId(activeTool, activeSubTool) {
+  if (activeSubTool) {
+    const leaf = getAllLeafItems().find(l => l.tools.includes(activeSubTool))
+    if (leaf) return findItemById(menuData, leaf.id)
+  }
+  const item = findItemById(menuData, activeTool)
+  if (item) return item
+  const leaf = getAllLeafItems().find(l => l.tools.some(t => t.replace(/Tool$/, '') === activeTool))
+  if (leaf) return findItemById(menuData, leaf.id)
+  return null
+}

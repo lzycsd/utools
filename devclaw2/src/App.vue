@@ -18,7 +18,7 @@
       </div>
       <div v-if="currentTab === 'directory'" class="sidebar-tab-content active">
         <nav class="tree-menu">
-          <TreeItem v-for="item in menuData" :key="item.id" :item="item" :level="1" :active-tool="activeTool" :active-sub-tool="activeSubTool" :favorited-ids="favoritedIds" @select="handleSelect" @toggle-fav="handleToggleFav" />
+          <TreeItem v-for="item in menuData" :key="item.id" :item="item" :level="1" :active-menu-item-id="activeMenuItemId" :favorited-ids="favoritedIds" @select="handleSelect" @toggle-fav="handleToggleFav" />
         </nav>
       </div>
       <div v-if="currentTab === 'favorites'" class="sidebar-tab-content active">
@@ -57,9 +57,9 @@
 </template>
 
 <script setup>
-import { ref, reactive, computed, onMounted, provide, nextTick } from 'vue'
+import { ref, reactive, computed, onMounted, provide } from 'vue'
 import { Folder as FolderIcon, Star as StarIcon, Flame as FlameIcon, Settings as SettingsIcon, Plus as PlusIcon } from 'lucide-vue-next'
-import { menuData, DEDICATED_PANELS, availableTools, getAllLeafItems, getLeafItemInfo, findItemById } from '@/utils'
+import { menuData, DEDICATED_PANELS, availableTools, getAllLeafItems, getLeafItemInfo, findItemById, findMenuItemByToolId } from '@/utils'
 import { useFavorites, useToolUsage, useSettings, useNotification } from '@/composables'
 import TreeItem from '@/components/TreeItem.vue'
 import FavoritesList from '@/components/FavoritesList.vue'
@@ -76,7 +76,7 @@ import ConfirmDialog from '@/components/ConfirmDialog.vue'
 import FolderSelectModal from '@/components/FolderSelectModal.vue'
 
 const currentTab = ref('directory')
-const activeTool = ref('case')
+const activeTool = ref('json')
 const activeSubTool = ref(null)
 const settingsVisible = ref(false)
 
@@ -92,14 +92,14 @@ const favoritedIds = computed(() => {
   return ids
 })
 
+const activeMenuItemId = computed(() => {
+  const menuItem = findMenuItemByToolId(activeTool.value, activeSubTool.value)
+  return menuItem?.id || null
+})
+
 const currentToolName = computed(() => {
-  if (activeSubTool.value) {
-    const parentItem = findItemById(menuData, activeTool.value)
-    const subItem = parentItem?.children?.find(c => c.id === activeSubTool.value)
-    return subItem?.name || parentItem?.name || ''
-  }
-  const item = findItemById(menuData, activeTool.value)
-  return item?.name || ''
+  const menuItem = findMenuItemByToolId(activeTool.value, activeSubTool.value)
+  return menuItem?.name || ''
 })
 
 const prompt = reactive({ visible: false, title: '', defaultValue: '', onConfirm: () => {} })
@@ -189,23 +189,19 @@ function handleFolderSelect(folderId, customName) {
   const itemId = folderSelect.itemId
   folderSelect.visible = false
   folderSelect.itemId = null
-  nextTick(() => {
-    if (itemId) {
-      addFavorite(itemId, folderId, customName)
-    }
-  })
+  if (itemId) {
+    addFavorite(itemId, folderId, customName)
+  }
 }
 
 function handleCreateAndSelect(folderName, customName) {
   const itemId = folderSelect.itemId
   folderSelect.visible = false
   folderSelect.itemId = null
-  nextTick(() => {
-    const folderId = addFavoriteFolder(folderName)
-    if (itemId) {
-      addFavorite(itemId, folderId, customName)
-    }
-  })
+  const folderId = addFavoriteFolder(folderName)
+  if (itemId) {
+    addFavorite(itemId, folderId, customName)
+  }
 }
 
 function handleAddFolder() {

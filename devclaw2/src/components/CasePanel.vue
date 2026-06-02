@@ -5,6 +5,9 @@
       <button class="primary" @click="convert('uppercase')">转为大写</button>
       <button @click="convert('lowercase')">转为小写</button>
       <button @click="convert('capitalize')">首字母大写</button>
+      <button v-if="detectedType" :class="{ primary: detectedType }" @click="convertFinancial">
+        {{ detectedType === 'arabic' ? '↔ 转为财务大写' : '↔ 财务大写转数字' }}
+      </button>
       <button @click="input = ''">清空</button>
       <button @click="copyToClipboard">复制</button>
     </div>
@@ -13,12 +16,15 @@
 </template>
 
 <script setup>
-import { ref, inject } from 'vue'
+import { ref, inject, computed } from 'vue'
 import NotificationArea from './NotificationArea.vue'
+import { arabicToFinancial, financialToArabic, detectFinancialType } from '../utils/formatters.js'
 
 const input = ref('')
 const { recordUsage } = inject('toolUsage')
 const { showNotification } = inject('notification')
+
+const detectedType = computed(() => detectFinancialType(input.value))
 
 function convert(type) {
   if (!input.value) { showNotification('case', '请输入文本', 'warning'); return }
@@ -29,6 +35,26 @@ function convert(type) {
   }
   recordUsage('case')
   showNotification('case', '转换完成', 'success')
+}
+
+function convertFinancial() {
+  if (!input.value) { showNotification('case', '请输入文本', 'warning'); return }
+  let type = detectFinancialType(input.value)
+  if (type === 'arabic') {
+    let result = arabicToFinancial(input.value)
+    if (result === null) { showNotification('case', '数字超出支持范围或格式无效', 'error'); return }
+    input.value = result
+    showNotification('case', '已转为财务大写金额', 'success')
+  } else if (type === 'financial') {
+    let result = financialToArabic(input.value)
+    if (result === null) { showNotification('case', '财务大写格式无法识别', 'error'); return }
+    input.value = result
+    showNotification('case', '已转为阿拉伯数字', 'success')
+  } else {
+    showNotification('case', '无法识别输入类型，请输入阿拉伯数字或财务大写金额', 'warning')
+    return
+  }
+  recordUsage('case')
 }
 
 function copyToClipboard() {

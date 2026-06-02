@@ -6,6 +6,7 @@ const { showNotification } = useNotification()
 const { recordUsage } = useToolUsage()
 
 const HOSTS_MAX_HISTORY = 8
+const HOSTS_APPEND_TEMPLATE = '# 新添加的 hosts 记录\n127.0.0.1  example.com'
 
 export function useHosts() {
 
@@ -26,19 +27,32 @@ export function useHosts() {
     return d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate()) + ' ' + pad(d.getHours()) + ':' + pad(d.getMinutes()) + ':' + pad(d.getSeconds())
   }
 
-  function initHostsPath() {
-    hostsFilePath.value = ''
-    if (typeof window.utoolsApi !== 'undefined' && window.utoolsApi.getHostsPath) {
-      try { hostsFilePath.value = window.utoolsApi.getHostsPath() } catch (e) {}
-    }
-    if (!hostsFilePath.value) {
-      const platform = navigator.platform || navigator.userAgent || ''
-      if (platform.indexOf('Win') !== -1) {
-        hostsFilePath.value = 'C:\\Windows\\System32\\drivers\\etc\\hosts'
-      } else {
-        hostsFilePath.value = '/etc/hosts'
+  function _detectHostsPath() {
+    try {
+      if (typeof window.utoolsApi !== 'undefined') {
+        if (window.utoolsApi.getHostsPath) {
+          const p = window.utoolsApi.getHostsPath()
+          if (p) return p
+        }
+        if (window.utoolsApi.getPlatform) {
+          const info = window.utoolsApi.getPlatform()
+          if (info && info.platform === 'win32') {
+            return 'C:\\Windows\\System32\\drivers\\etc\\hosts'
+          } else if (info && (info.platform === 'darwin' || info.platform === 'linux')) {
+            return '/etc/hosts'
+          }
+        }
       }
+    } catch (e) {}
+    const pf = (navigator.platform || navigator.userAgent || '').toLowerCase()
+    if (pf.indexOf('win') !== -1) {
+      return 'C:\\Windows\\System32\\drivers\\etc\\hosts'
     }
+    return '/etc/hosts'
+  }
+
+  function initHostsPath() {
+    hostsFilePath.value = _detectHostsPath()
     return !!hostsFilePath.value
   }
 
@@ -143,7 +157,7 @@ export function useHosts() {
 
   function showHostsAppend() {
     hostsAppendVisible.value = true
-    hostsAppendContent.value = ''
+    hostsAppendContent.value = '# 备注说明'
     navigator.clipboard.readText().then((text) => {
       if (text && text.trim()) {
         hostsAppendContent.value = text

@@ -17,6 +17,7 @@ function loadSettings() {
     settings.directorySortRule = data.directorySortRule || 'frequency'
     settings.directoryCollapseMode = data.directoryCollapseMode || 'collapsed'
     settings.favoritesCollapseMode = data.favoritesCollapseMode || 'expanded'
+    settings.jsonTheme = data.jsonTheme || 'light'
   }
 }
 
@@ -32,6 +33,7 @@ function resetSettings() {
   settings.directorySortRule = 'frequency'
   settings.directoryCollapseMode = 'collapsed'
   settings.favoritesCollapseMode = 'expanded'
+  settings.jsonTheme = 'light'
 }
 
 function exportSettings() {
@@ -42,7 +44,8 @@ function exportSettings() {
       defaultNavTab: settings.defaultNavTab,
       directorySortRule: settings.directorySortRule,
       directoryCollapseMode: settings.directoryCollapseMode,
-      favoritesCollapseMode: settings.favoritesCollapseMode
+      favoritesCollapseMode: settings.favoritesCollapseMode,
+      jsonTheme: settings.jsonTheme
     }
   }
   return JSON.stringify(exportData, null, 2)
@@ -59,6 +62,7 @@ function importSettings(jsonStr) {
     if (typeof data.directorySortRule === 'string') settings.directorySortRule = data.directorySortRule
     if (typeof data.directoryCollapseMode === 'string') settings.directoryCollapseMode = data.directoryCollapseMode
     if (typeof data.favoritesCollapseMode === 'string') settings.favoritesCollapseMode = data.favoritesCollapseMode
+    if (typeof data.jsonTheme === 'string') settings.jsonTheme = data.jsonTheme
     saveSettings()
     return { success: true }
   } catch (e) {

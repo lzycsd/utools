@@ -100,7 +100,7 @@
 </template>
 
 <script setup>
-import { ref, computed, inject, reactive, onMounted, onBeforeUnmount, nextTick } from 'vue'
+import { ref, computed, inject, reactive, watch, onMounted, onBeforeUnmount, nextTick } from 'vue'
 import { ChevronRight, FolderOpen, MoreVertical, GripVertical, Bookmark, Star, Pencil, ArrowUp, ArrowDown, Trash2, Folder, FileText, ClipboardList, Wrench, Type, FileCode2, Lock, Palette, Database, Terminal, Diamond, Hash, Coffee, KeyRound, Clock, Globe, Braces } from 'lucide-vue-next'
 import { getLeafItemInfo } from '@/utils'
 
@@ -132,7 +132,19 @@ const { favoritesData, renameFavoriteFolder, deleteFavoriteFolder, moveFavoriteF
 const confirm = inject('confirm')
 const settings = inject('settings')
 
-const expandedFolders = ref(new Set(settings?.favoritesCollapseMode === 'expanded' ? ['default', 'ungrouped'] : []))
+const expandedFolders = ref(new Set())
+
+function syncExpandedFolders() {
+  if (settings?.favoritesCollapseMode === 'expanded') {
+    const ids = favoritesData.folders.map(f => f.id)
+    ids.push('ungrouped')
+    expandedFolders.value = new Set(ids)
+  } else {
+    expandedFolders.value = new Set()
+  }
+}
+
+watch(() => favoritesData.folders.length, syncExpandedFolders, { immediate: true })
 const folderMenu = reactive({ visible: false, x: 0, y: 0, folderId: null })
 const itemMenu = reactive({ visible: false, x: 0, y: 0, itemId: null, folderId: null })
 const editDialog = reactive({ visible: false, itemId: null, originalName: '', customName: '' })

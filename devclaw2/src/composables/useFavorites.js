@@ -20,7 +20,11 @@ export function useFavorites() {
   }
 
   function saveFavorites() {
-    dbPut('devClawFavorites', { folders: favoritesData.folders, ungrouped: favoritesData.ungrouped, customNames: favoritesData.customNames })
+    dbPut('devClawFavorites', JSON.parse(JSON.stringify({
+      folders: favoritesData.folders,
+      ungrouped: favoritesData.ungrouped,
+      customNames: favoritesData.customNames
+    })))
   }
 
   function isFavorited(itemId) {

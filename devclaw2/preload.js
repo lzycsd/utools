@@ -3,6 +3,17 @@ const fs = require('fs');
 const path = require('path');
 const os = require('os');
 
+function _resolveHostsPath() {
+  const platform = os.platform();
+  if (platform === 'win32') {
+    const sysDrive = process.env.SystemDrive || process.env.SystemRoot?.slice(0, 2) || 'C:';
+    return path.join(sysDrive, 'Windows', 'System32', 'drivers', 'etc', 'hosts');
+  } else if (platform === 'darwin') {
+    return '/etc/hosts';
+  }
+  return '/etc/hosts';
+}
+
 window.utoolsApi = {
   readFile: (filePath) => {
     try {
@@ -26,15 +37,10 @@ window.utoolsApi = {
     }
   },
   getHostsPath: () => {
-    const platform = os.platform();
-    const sysDrive = process.env.SystemDrive || 'C:';
-    if (platform === 'win32') {
-      return path.join(sysDrive, 'Windows', 'System32', 'drivers', 'etc', 'hosts');
-    } else if (platform === 'darwin') {
-      return '/etc/hosts';
-    } else {
-      return '/etc/hosts';
-    }
+    return _resolveHostsPath();
+  },
+  getPlatform: () => {
+    return { platform: os.platform(), release: os.release(), hostname: os.hostname() };
   },
   checkFilePermission: (filePath) => {
     const result = { exists: false, readable: false, writable: false, error: '' };

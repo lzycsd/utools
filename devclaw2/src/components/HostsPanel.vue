@@ -73,7 +73,7 @@
 </template>
 
 <script setup>
-import { computed } from 'vue'
+import { computed, onMounted } from 'vue'
 import { CircleCheck, AlertTriangle, PlusCircle, History } from 'lucide-vue-next'
 import { useHosts } from '@/composables'
 import NotificationArea from './NotificationArea.vue'
@@ -93,8 +93,12 @@ const {
 } = useHosts()
 
 const permClass = computed(() => {
-  if (!hostsPermission.value?.readable) return 'no-permission'
-  if (!hostsPermission.value?.writable) return 'no-write'
+  if (!hostsPermission.readable) return 'no-permission'
+  if (!hostsPermission.writable) return 'no-write'
   return 'has-permission'
+})
+
+onMounted(() => {
+  loadHostsFile()
 })
 </script>

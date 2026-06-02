@@ -32,6 +32,9 @@ export default defineConfig({
             copyFileSync(src, dest)
           }
         })
+
+        const distPkgPath = resolve(distDir, 'package.json')
+        writeFileSync(distPkgPath, JSON.stringify({ type: 'commonjs' }, null, 2), 'utf8')
       }
     }
   ],
