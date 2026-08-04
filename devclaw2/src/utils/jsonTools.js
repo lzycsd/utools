@@ -32,6 +32,126 @@ export function handleJsonAction(action, input) {
   }
 }
 
+// ============ JSON 深度对比算法 ============
+//
+// 输出差异节点树，每节点结构：
+//   { type, key, value?, oldValue?, newValue?, children?, valueType?, oldValueType?, newValueType? }
+//   type: 'unchanged' | 'added' | 'removed' | 'modified' | 'type-changed'
+//
+// 对数组使用按索引对比（同索引位置视为同一项），保持顺序稳定。
+// 对对象合并所有 key 并按原对象 key 顺序排序（左优先）。
+
+function getType(v) {
+  if (v === null) return 'null'
+  if (Array.isArray(v)) return 'array'
+  return typeof v
+}
+
+function compareValues(oldV, newV) {
+  const oldT = getType(oldV)
+  const newT = getType(newV)
+  // 类型不同
+  if (oldT !== newT) {
+    return {
+      type: 'type-changed',
+      oldValue: oldV,
+      newValue: newV,
+      oldValueType: oldT,
+      newValueType: newT
+    }
+  }
+  // 基本类型
+  if (oldT !== 'object' && oldT !== 'array') {
+    if (oldV === newV) return { type: 'unchanged', value: oldV }
+    return { type: 'modified', oldValue: oldV, newValue: newV, valueType: oldT }
+  }
+  // 都是数组
+  if (oldT === 'array') {
+    const len = Math.max(oldV.length, newV.length)
+    const children = []
+    let allUnchanged = true
+    for (let i = 0; i < len; i++) {
+      if (i >= oldV.length) {
+        children.push({ type: 'added', key: i, newValue: newV[i], newValueType: getType(newV[i]) })
+        allUnchanged = false
+      } else if (i >= newV.length) {
+        children.push({ type: 'removed', key: i, oldValue: oldV[i], oldValueType: getType(oldV[i]) })
+        allUnchanged = false
+      } else {
+        const child = compareValues(oldV[i], newV[i])
+        child.key = i
+        children.push(child)
+        if (child.type !== 'unchanged') allUnchanged = false
+      }
+    }
+    return { type: allUnchanged ? 'unchanged' : 'modified', valueType: 'array', children }
+  }
+  // 都是对象
+  const keys = new Set([...Object.keys(oldV), ...Object.keys(newV)])
+  const children = []
+  let allUnchanged = true
+  for (const k of keys) {
+    const inOld = Object.prototype.hasOwnProperty.call(oldV, k)
+    const inNew = Object.prototype.hasOwnProperty.call(newV, k)
+    if (!inOld && inNew) {
+      children.push({ type: 'added', key: k, newValue: newV[k], newValueType: getType(newV[k]) })
+      allUnchanged = false
+    } else if (inOld && !inNew) {
+      children.push({ type: 'removed', key: k, oldValue: oldV[k], oldValueType: getType(oldV[k]) })
+      allUnchanged = false
+    } else {
+      const child = compareValues(oldV[k], newV[k])
+      child.key = k
+      children.push(child)
+      if (child.type !== 'unchanged') allUnchanged = false
+    }
+  }
+  return { type: allUnchanged ? 'unchanged' : 'modified', valueType: 'object', children }
+}
+
+export function diffJson(leftText, rightText) {
+  let left, right
+  try {
+    left = JSON.parse(leftText)
+  } catch (e) {
+    throw new Error('左侧 JSON 解析失败: ' + e.message)
+  }
+  try {
+    right = JSON.parse(rightText)
+  } catch (e) {
+    throw new Error('右侧 JSON 解析失败: ' + e.message)
+  }
+  const root = compareValues(left, right)
+  // 根节点没有 key
+  root.key = ''
+  return root
+}
+
+// 统计差异节点数量（不含 unchanged）
+// 仅统计叶子差异节点（没有 children 或 children 为空），
+// 避免父节点因含子差异被标记为 modified 时被重复统计
+export function countDiffs(node) {
+  if (!node) return { added: 0, removed: 0, modified: 0, typeChanged: 0, total: 0 }
+  let added = 0, removed = 0, modified = 0, typeChanged = 0
+  function walk(n) {
+    if (!n) return
+    const hasChildren = n.children && n.children.length > 0
+    // 仅对叶子节点计数（added/removed/type-changed 永远是叶子，
+    // modified 若有 children 则是容器节点，跳过避免重复统计）
+    if (!hasChildren || (n.type !== 'modified' && n.type !== 'unchanged')) {
+      switch (n.type) {
+        case 'added': added++; break
+        case 'removed': removed++; break
+        case 'modified': modified++; break
+        case 'type-changed': typeChanged++; break
+      }
+    }
+    if (hasChildren) n.children.forEach(walk)
+  }
+  walk(node)
+  return { added, removed, modified, typeChanged, total: added + removed + modified + typeChanged }
+}
+
 function excelToJson(text) {
   const rawLines = text.split('\n')
   const lines = rawLines.filter(line => line.trim().length > 0)
@@ -352,14 +472,31 @@ function jsonToYaml(data, indent = 0) {
   }
 
   function yamlKey(key) {
-    return needsQuote(key) ? '"' + key.replace(/"/g, '\\"') + '"' : key
+    return needsQuote(key) ? '"' + key.replace(/\\/g, '\\\\').replace(/"/g, '\\"') + '"' : key
+  }
+
+  function yamlStrNeedsQuoting(str) {
+    if (!str) return true
+    // 首尾空白
+    if (/^[ \t]/.test(str) || /[ \t]$/.test(str)) return true
+    // 含换行、冒号空格、空格井号等特殊序列
+    if (str.includes('\n') || str.includes(': ') || str.includes(' #') || str === ':') return true
+    // 以 YAML 特殊指示符开头
+    if (/^[-{}[\]*!&|>%'"@`?,.#]/.test(str)) return true
+    // 布尔/null 字面量
+    if (/^(true|false|yes|no|on|off|null|~)$/i.test(str)) return true
+    // 数值（整数、浮点、科学计数法）
+    if (/^[+-]?\d+(\.\d+)?([eE][+-]?\d+)?$/.test(str)) return true
+    // 日期格式
+    if (/^\d{4}-\d{2}-\d{2}/.test(str)) return true
+    return false
   }
 
   if (data === null || data === undefined) return prefix + 'null\n'
   if (typeof data === 'boolean') return prefix + String(data) + '\n'
   if (typeof data === 'number') return prefix + String(data) + '\n'
   if (typeof data === 'string') {
-    if (data === '' || data.includes('\n') || data.includes(':') || data.includes('#') || data.startsWith(' ') || data.startsWith('-') || data.startsWith('{') || data.startsWith('[') || data.startsWith('*') || data.startsWith('!') || data.startsWith('&') || data.startsWith('|') || data.startsWith('>') || data.startsWith('%') || data.startsWith('@') || data.startsWith('`')) {
+    if (yamlStrNeedsQuoting(data)) {
       return prefix + '"' + data.replace(/\\/g, '\\\\').replace(/"/g, '\\"').replace(/\n/g, '\\n') + '"\n'
     }
     return prefix + data + '\n'

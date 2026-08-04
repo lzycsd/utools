@@ -441,7 +441,7 @@ function buildDisplayParts(line) {
 .line-gutter {
   display: flex;
   align-items: center;
-  justify-content: flex-end;
+  justify-content: flex-start;
   width: 48px;
   min-width: 48px;
   padding: 0 4px;
@@ -455,7 +455,7 @@ function buildDisplayParts(line) {
 .line-number {
   font-size: 11px;
   color: #999;
-  text-align: right;
+  text-align: left;
   min-width: 24px;
 }
 
