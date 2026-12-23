@@ -1,5 +1,17 @@
 import { ref } from 'vue'
 
+export function copyTextToClipboard(text) {
+  if (typeof window !== 'undefined' && window.utools && typeof window.utools.copyText === 'function') {
+    let ok = false
+    try { ok = window.utools.copyText(text) } catch (e) { ok = false }
+    return ok ? Promise.resolve() : Promise.reject(new Error('复制失败'))
+  }
+  if (typeof navigator !== 'undefined' && navigator.clipboard && navigator.clipboard.writeText) {
+    return navigator.clipboard.writeText(text)
+  }
+  return Promise.reject(new Error('剪贴板不可用'))
+}
+
 export function useUtools() {
   const isUtools = typeof window.utools !== 'undefined'
 

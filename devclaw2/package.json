@@ -1,10 +1,12 @@
 {
   "name": "devclaw",
   "private": true,
-  "version": "1.10.2",
+  "version": "1.13.1",
   "type": "module",
   "scripts": {
     "dev": "vite",
+    "sync:changelog": "node sync-changelog.js",
+    "prebuild": "node sync-changelog.js",
     "build": "vite build",
     "preview": "vite preview",
     "release:patch": "node bump.js patch",

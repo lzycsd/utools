@@ -15,6 +15,7 @@
 <script setup>
 import { ref, computed, inject } from 'vue'
 import { formatJs, formatCss, formatXml, formatSql, formatHtml, formatSimple, formatBrace } from '@/utils'
+import { copyTextToClipboard } from '@/composables'
 import NotificationArea from './NotificationArea.vue'
 
 const props = defineProps({ subTool: String })
@@ -70,7 +71,7 @@ function addDemo() {
 
 function copyToClipboard() {
   if (input.value) {
-    navigator.clipboard.writeText(input.value).then(() => showNotification('format', '已复制到剪贴板', 'success')).catch(() => showNotification('format', '复制失败', 'error'))
+    copyTextToClipboard(input.value).then(() => showNotification('format', '已复制到剪贴板', 'success')).catch(() => showNotification('format', '复制失败', 'error'))
   }
 }
 </script>

@@ -47,6 +47,7 @@
         <Base64Panel v-else-if="activeTool === 'base64'" />
         <TimestampPanel v-else-if="activeTool === 'timestamp'" />
         <HostsPanel v-else-if="activeTool === 'hosts'" />
+        <RoutePanel v-else-if="activeTool === 'route'" />
       </div>
     </main>
   </div>
@@ -60,7 +61,7 @@
 import { ref, reactive, computed, onMounted, provide } from 'vue'
 import { Folder as FolderIcon, Star as StarIcon, Flame as FlameIcon, Settings as SettingsIcon, Plus as PlusIcon } from 'lucide-vue-next'
 import { menuData, DEDICATED_PANELS, availableTools, getAllLeafItems, getLeafItemInfo, findItemById, findMenuItemByToolId } from '@/utils'
-import { useFavorites, useToolUsage, useSettings, useNotification } from '@/composables'
+import { useFavorites, useToolUsage, useSettings, useNotification, activeTool, activeSubTool } from '@/composables'
 import TreeItem from '@/components/TreeItem.vue'
 import FavoritesList from '@/components/FavoritesList.vue'
 import FrequentList from '@/components/FrequentList.vue'
@@ -70,14 +71,13 @@ import JsonPanel from '@/components/JsonPanel.vue'
 import Base64Panel from '@/components/Base64Panel.vue'
 import TimestampPanel from '@/components/TimestampPanel.vue'
 import HostsPanel from '@/components/HostsPanel.vue'
+import RoutePanel from '@/components/RoutePanel.vue'
 import SettingsModal from '@/components/SettingsModal.vue'
 import PromptDialog from '@/components/PromptDialog.vue'
 import ConfirmDialog from '@/components/ConfirmDialog.vue'
 import FolderSelectModal from '@/components/FolderSelectModal.vue'
 
 const currentTab = ref('directory')
-const activeTool = ref('json')
-const activeSubTool = ref(null)
 const settingsVisible = ref(false)
 
 const { favoritesData, loadFavorites, isFavorited, addFavorite, removeFavorite, addFavoriteFolder, renameFavoriteFolder, deleteFavoriteFolder, moveFavoriteFolderUp, moveFavoriteFolderDown, moveFavoriteItem, renameFavoriteItem, moveFavoriteItemUp, moveFavoriteItemDown } = useFavorites()
@@ -214,42 +214,11 @@ function handleAddFolder() {
   prompt.visible = true
 }
 
-const FEATURE_ROUTE_MAP = {
-  'case-convert': { tool: 'case', sub: null },
-  'format-js': { tool: 'format', sub: 'jsTool' },
-  'format-js-obfuscate': { tool: 'format', sub: 'js-obfuscateTool' },
-  'format-css': { tool: 'format', sub: 'cssTool' },
-  'format-xml': { tool: 'format', sub: 'xmlTool' },
-  'format-sql': { tool: 'format', sub: 'sqlTool' },
-  'format-python': { tool: 'format', sub: 'pythonTool' },
-  'format-html': { tool: 'format', sub: 'htmlTool' },
-  'format-java': { tool: 'format', sub: 'javaTool' },
-  'format-csharp': { tool: 'format', sub: 'csharpTool' },
-  'format-php': { tool: 'format', sub: 'phpTool' },
-  'format-c': { tool: 'format', sub: 'cTool' },
-  'format-ruby': { tool: 'format', sub: 'rubyTool' },
-  'format-perl': { tool: 'format', sub: 'perlTool' },
-  'format-vbscript': { tool: 'format', sub: 'vbscriptTool' },
-  'json-tools': { tool: 'json', sub: null },
-  'base64': { tool: 'base64', sub: null },
-  'timestamp': { tool: 'timestamp', sub: null },
-  'hosts-manager': { tool: 'hosts', sub: null }
-}
-
 onMounted(() => {
   loadFavorites()
   loadToolUsage()
   if (settings.defaultNavTab && settings.defaultNavTab !== 'directory') {
     currentTab.value = settings.defaultNavTab
-  }
-  if (window.utools && window.utools.onPluginEnter) {
-    window.utools.onPluginEnter(({ code }) => {
-      const route = FEATURE_ROUTE_MAP[code]
-      if (route) {
-        activeTool.value = route.tool
-        activeSubTool.value = route.sub
-      }
-    })
   }
 })
 </script>

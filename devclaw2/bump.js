@@ -41,4 +41,4 @@ writeFileSync(pluginPath, JSON.stringify(plugin, null, 2) + '\n', 'utf8')
 
 console.log(`Version bumped: ${pkg.version} -> ${newVersion}`)
 console.log('Updated: package.json, plugin.json')
-console.log('Next step: update CHANGELOG.txt, then run npm run build')
+console.log('Next step: update CHANGELOG.txt, then run npm run build (prebuild auto-syncs in-app changelog)')

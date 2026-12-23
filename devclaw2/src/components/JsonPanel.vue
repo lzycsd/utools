@@ -170,7 +170,10 @@
 <script setup>
 import { ref, reactive, inject, computed, onMounted, onUnmounted, nextTick, watch } from 'vue'
 import { handleJsonAction, diffJson, countDiffs } from '@/utils'
+import { useUtools, copyTextToClipboard, pendingText } from '@/composables'
 import NotificationArea from './NotificationArea.vue'
+
+const { dbGet, dbPut, dbRemove } = useUtools()
 
 const { recordUsage } = inject('toolUsage')
 const { showNotification } = inject('notification')
@@ -233,17 +236,21 @@ const diffRightHighlightRef = ref(null)
 const diffLeftGutterRef = ref(null)
 const diffRightGutterRef = ref(null)
 
-const HOVER_DELAY_KEY = 'jsonEditorHoverDelay'
+const HOVER_DELAY_KEY = 'devClawJsonEditorHoverDelay'
+const HOVER_DELAY_LEGACY_KEY = 'jsonEditorHoverDelay'
 const hoverDelay = ref(400)
-try {
-  const saved = utools.dbStorage.getItem(HOVER_DELAY_KEY)
-  if (saved && typeof saved === 'number') hoverDelay.value = saved
-} catch (e) {}
+const savedHoverDelay = dbGet(HOVER_DELAY_KEY)
+const legacyHoverDelay = dbGet(HOVER_DELAY_LEGACY_KEY)
+if (typeof savedHoverDelay === 'number' && savedHoverDelay > 0) {
+  hoverDelay.value = savedHoverDelay
+} else if (typeof legacyHoverDelay === 'number' && legacyHoverDelay > 0) {
+  hoverDelay.value = legacyHoverDelay
+  dbPut(HOVER_DELAY_KEY, legacyHoverDelay)
+  dbRemove(HOVER_DELAY_LEGACY_KEY)
+}
 
 function saveHoverDelay() {
-  try {
-    utools.dbStorage.setItem(HOVER_DELAY_KEY, hoverDelay.value)
-  } catch (e) {}
+  dbPut(HOVER_DELAY_KEY, hoverDelay.value)
 }
 
 const hoverPreview = ref({ visible: false, top: 0, left: 0, html: '' })
@@ -1418,7 +1425,7 @@ function addDemo() {
 function copyContent() {
   const ta = getTextarea()
   if (!ta || !ta.value) return
-  navigator.clipboard.writeText(ta.value)
+  copyTextToClipboard(ta.value)
     .then(() => showNotification('json', '已复制到剪贴板', 'success'))
     .catch(() => showNotification('json', '复制失败', 'error'))
 }
@@ -1566,7 +1573,7 @@ function refreshDiffPane(side) {
 function copyDiffLeft() {
   const ta = diffLeftTextareaRef.value
   if (!ta) return
-  navigator.clipboard.writeText(ta.value)
+  copyTextToClipboard(ta.value)
     .then(() => showNotification('json', '已复制左侧 JSON', 'success'))
     .catch(() => showNotification('json', '复制失败', 'error'))
 }
@@ -1574,7 +1581,7 @@ function copyDiffLeft() {
 function copyDiffRight() {
   const ta = diffRightTextareaRef.value
   if (!ta) return
-  navigator.clipboard.writeText(ta.value)
+  copyTextToClipboard(ta.value)
     .then(() => showNotification('json', '已复制右侧 JSON', 'success'))
     .catch(() => showNotification('json', '复制失败', 'error'))
 }
@@ -1846,6 +1853,22 @@ function scrollToDiffLine(rowIdx) {
   applyDiffLineHighlights('left')
   applyDiffLineHighlights('right')
 }
+
+function applyPendingText() {
+  const pending = pendingText.value
+  if (!pending || pending.code !== 'json-tools' || typeof pending.text !== 'string') return
+  pendingText.value = null
+  diffMode.value = false
+  editorText.value = pending.text
+  nextTick(() => {
+    const ta = getTextarea()
+    if (!ta) return
+    ta.value = pending.text
+    foldedRanges.clear()
+    refreshEditor()
+  })
+}
+watch(pendingText, applyPendingText, { immediate: true })
 
 onMounted(() => {
   nextTick(() => {

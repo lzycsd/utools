@@ -52,9 +52,9 @@
             <div>
               <div v-for="day in changelog" :key="day.date" class="changelog-day">
                 <div class="changelog-day-header">{{ day.date }}</div>
-                <div v-for="ver in day.versions" :key="ver.version" class="changelog-version">
-                  <div class="changelog-version-header" @click="toggleVersion(ver.version)"><span class="changelog-version-tag">v{{ ver.version }}</span></div>
-                  <div v-if="expandedVersions.has(ver.version)" class="changelog-version-body">
+                <div v-for="ver in day.versions" :key="day.date + '-' + ver.version" class="changelog-version">
+                  <div class="changelog-version-header" @click="toggleVersion(day.date + '-' + ver.version)"><span class="changelog-version-tag">v{{ ver.version }}</span></div>
+                  <div v-if="expandedVersions.has(day.date + '-' + ver.version)" class="changelog-version-body">
                     <template v-for="group in ver.changes" :key="group.category">
                       <div class="changelog-category">{{ group.category }}</div>
                       <div v-for="item in group.items" :key="item" class="changelog-item" :class="group.type">{{ item }}</div>
@@ -129,7 +129,7 @@
 import { ref, reactive, computed, inject } from 'vue'
 import { Settings, Wrench, Info, Terminal, ScrollText, SlidersHorizontal } from 'lucide-vue-next'
 import { APP_VERSION, CHANGELOG } from '@/utils'
-import { useSettings } from '@/composables'
+import { useSettings, copyTextToClipboard } from '@/composables'
 
 const SettingsIcon = Settings
 const WrenchIcon = Wrench
@@ -225,46 +225,38 @@ function openExportDialog() {
 
 function copyExportJson(e) {
   if (e) e.stopPropagation()
-  if (window.utools?.copyText) {
-    window.utools.copyText(exportedJson.value)
-  } else {
-    navigator.clipboard.writeText(exportedJson.value)
-  }
-  showExportDialog.value = false
-  showNotification('settings', '配置已复制到剪贴板', 'success')
+  copyTextToClipboard(exportedJson.value)
+    .then(() => {
+      showExportDialog.value = false
+      showNotification('settings', '配置已复制到剪贴板', 'success')
+    })
+    .catch(() => showNotification('settings', '复制失败', 'error'))
 }
 
 function downloadExportJson(e) {
   if (e) e.stopPropagation()
-  if (window.utools?.showSaveDialog) {
-    const defaultPath = window.utools.getPath('downloads') || ''
-    const savePath = window.utools.showSaveDialog({
-      title: '保存配置文件',
-      defaultPath: defaultPath ? `${defaultPath}/devclaw-settings.json` : 'devclaw-settings.json',
-      filters: [{ name: 'JSON 文件', extensions: ['json'] }]
-    })
-    if (savePath && window.utoolsApi?.writeFile) {
-      const success = window.utoolsApi.writeFile(savePath, exportedJson.value)
-      if (success) {
-        showExportDialog.value = false
-        showNotification('settings', '配置文件导出成功', 'success')
-      } else {
-        showNotification('settings', '配置文件导出失败', 'error')
-      }
+  if (window.utoolsApi?.saveSettingsFile) {
+    const result = window.utoolsApi.saveSettingsFile(exportedJson.value)
+    if (result?.canceled) return
+    if (result?.success) {
+      showExportDialog.value = false
+      showNotification('settings', '配置文件导出成功', 'success')
+    } else {
+      showNotification('settings', '配置文件导出失败' + (result?.error ? '：' + result.error : ''), 'error')
     }
-  } else {
-    const blob = new Blob([exportedJson.value], { type: 'application/json' })
-    const url = URL.createObjectURL(blob)
-    const a = document.createElement('a')
-    a.href = url
-    a.download = 'devclaw-settings.json'
-    document.body.appendChild(a)
-    a.click()
-    document.body.removeChild(a)
-    URL.revokeObjectURL(url)
-    showExportDialog.value = false
-    showNotification('settings', '配置文件导出成功', 'success')
+    return
   }
+  const blob = new Blob([exportedJson.value], { type: 'application/json' })
+  const url = URL.createObjectURL(blob)
+  const a = document.createElement('a')
+  a.href = url
+  a.download = 'devclaw-settings.json'
+  document.body.appendChild(a)
+  a.click()
+  document.body.removeChild(a)
+  URL.revokeObjectURL(url)
+  showExportDialog.value = false
+  showNotification('settings', '配置文件导出成功', 'success')
 }
 
 function openImportDialog() {
@@ -275,40 +267,34 @@ function openImportDialog() {
 
 function loadImportFile(e) {
   if (e) e.stopPropagation()
-  if (window.utools?.showOpenDialog) {
-    const filePaths = window.utools.showOpenDialog({
-      title: '选择配置文件',
-      filters: [{ name: 'JSON 文件', extensions: ['json'] }],
-      properties: ['openFile']
-    })
-    if (filePaths && filePaths.length > 0 && window.utoolsApi?.readFile) {
-      const content = window.utoolsApi.readFile(filePaths[0])
-      if (content) {
-        importJsonInput.value = content
-        importError.value = ''
-      } else {
-        importError.value = '文件读取失败'
-      }
+  if (window.utoolsApi?.loadSettingsFile) {
+    const result = window.utoolsApi.loadSettingsFile()
+    if (result?.canceled) return
+    if (result?.success) {
+      importJsonInput.value = result.content || ''
+      importError.value = ''
+    } else {
+      importError.value = result?.error || '文件读取失败'
     }
-  } else {
-    const input = document.createElement('input')
-    input.type = 'file'
-    input.accept = '.json,application/json'
-    input.onchange = (ev) => {
-      const file = ev.target.files[0]
-      if (!file) return
-      const reader = new FileReader()
-      reader.onload = (event) => {
-        importJsonInput.value = event.target.result
-        importError.value = ''
-      }
-      reader.onerror = () => {
-        importError.value = '文件读取失败'
-      }
-      reader.readAsText(file)
-    }
-    input.click()
+    return
   }
+  const input = document.createElement('input')
+  input.type = 'file'
+  input.accept = '.json,application/json'
+  input.onchange = (ev) => {
+    const file = ev.target.files[0]
+    if (!file) return
+    const reader = new FileReader()
+    reader.onload = (event) => {
+      importJsonInput.value = event.target.result
+      importError.value = ''
+    }
+    reader.onerror = () => {
+      importError.value = '文件读取失败'
+    }
+    reader.readAsText(file)
+  }
+  input.click()
 }
 
 function confirmImport(e) {

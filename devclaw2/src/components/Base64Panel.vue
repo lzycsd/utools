@@ -13,12 +13,21 @@
 </template>
 
 <script setup>
-import { ref, inject } from 'vue'
+import { ref, inject, watch } from 'vue'
 import NotificationArea from './NotificationArea.vue'
+import { pendingText, copyTextToClipboard } from '@/composables'
 
 const input = ref('')
 const { recordUsage } = inject('toolUsage')
 const { showNotification } = inject('notification')
+
+function applyPendingText() {
+  const pending = pendingText.value
+  if (!pending || pending.code !== 'base64' || typeof pending.text !== 'string') return
+  input.value = pending.text
+  pendingText.value = null
+}
+watch(pendingText, applyPendingText, { immediate: true })
 
 function encode() {
   if (!input.value) { showNotification('base64', '请输入文本', 'warning'); return }
@@ -34,7 +43,7 @@ function decode() {
 
 function copyToClipboard() {
   if (input.value) {
-    navigator.clipboard.writeText(input.value).then(() => showNotification('base64', '已复制到剪贴板', 'success')).catch(() => showNotification('base64', '复制失败', 'error'))
+    copyTextToClipboard(input.value).then(() => showNotification('base64', '已复制到剪贴板', 'success')).catch(() => showNotification('base64', '复制失败', 'error'))
   }
 }
 </script>

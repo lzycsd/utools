@@ -7,7 +7,8 @@ const settings = reactive({
   defaultNavTab: 'directory',
   directorySortRule: 'frequency',
   directoryCollapseMode: 'collapsed',
-  favoritesCollapseMode: 'expanded'
+  favoritesCollapseMode: 'expanded',
+  jsonTheme: 'light'
 })
 
 function loadSettings() {

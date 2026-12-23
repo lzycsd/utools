@@ -1,173 +1,354 @@
 {
   "name": "DevClaw",
-  "version": "1.10.2",
-  "description": "开发者工具集 - 包含大小写转换、格式化工具、Base64编码/解码、时间戳转换、Hosts文件管理等功能",
+  "version": "1.13.1",
+  "description": "DevClaw - 开发者工具集 · 电脑工具合集，包含大小写转换、格式化工具、Base64编码/解码、时间戳转换、Hosts文件管理、路由设置等功能",
   "author": "lzycs",
   "main": "index.html",
   "preload": "preload.js",
   "logo": "logo.png",
-  "pluginSetting": {
-    "single": true,
-    "height": 544
-  },
   "features": [
     {
+      "code": "json-tools",
+      "description": "JSON工具 - 格式化、压缩、校验、转义、转换",
+      "cmds": [
+        "json",
+        {
+          "type": "regex",
+          "label": "JSON格式化",
+          "match": "/^\\s*[\\{\\[][\\s\\S]*[\\}\\]]\\s*$/",
+          "minLength": 2,
+          "maxLength": 20000
+        }
+      ]
+    },
+    {
       "code": "case-convert",
-      "explain": "大小写转换 - 快速转换文本的大小写",
+      "description": "大小写转换 - 快速转换文本的大小写",
       "cmds": [
         "大小写转换",
-        "大写",
-        "小写"
+        {
+          "type": "over",
+          "label": "大小写转换",
+          "exclude": "/\\n/",
+          "minLength": 1,
+          "maxLength": 10000
+        }
       ]
     },
     {
       "code": "format-js",
-      "explain": "JS压缩/格式化 - JavaScript代码格式化和压缩",
+      "description": "JS压缩/格式化 - JavaScript代码格式化和压缩",
       "cmds": [
-        "js格式化",
-        "js压缩",
-        "javascript格式化"
+        "js格式化"
       ]
     },
     {
       "code": "format-js-obfuscate",
-      "explain": "JS混淆加密 - JavaScript代码混淆加密",
+      "description": "JS混淆加密 - JavaScript代码混淆加密",
       "cmds": [
-        "js混淆",
-        "js加密",
-        "javascript混淆"
+        "js混淆"
       ]
     },
     {
       "code": "format-css",
-      "explain": "CSS压缩/格式化 - CSS代码格式化和压缩",
+      "description": "CSS压缩/格式化 - CSS代码格式化和压缩",
       "cmds": [
-        "css格式化",
-        "css压缩"
+        "css格式化"
       ]
     },
     {
       "code": "format-xml",
-      "explain": "XML排序/压缩/格式化 - XML代码格式化、压缩和排序",
+      "description": "XML排序/压缩/格式化 - XML代码格式化、压缩和排序",
       "cmds": [
-        "xml格式化",
-        "xml压缩",
-        "xml排序"
+        "xml格式化"
       ]
     },
     {
       "code": "format-sql",
-      "explain": "SQL压缩/格式化 - SQL语句格式化和压缩",
+      "description": "SQL压缩/格式化 - SQL语句格式化和压缩",
       "cmds": [
-        "sql格式化",
-        "sql压缩"
+        "sql格式化"
       ]
     },
     {
       "code": "format-python",
-      "explain": "Python格式化 - Python代码格式化",
+      "description": "Python格式化 - Python代码格式化",
       "cmds": [
         "python格式化"
       ]
     },
     {
       "code": "format-html",
-      "explain": "HTML格式化 - HTML代码格式化和压缩",
+      "description": "HTML格式化 - HTML代码格式化和压缩",
       "cmds": [
-        "html格式化",
-        "html压缩"
+        "html格式化"
       ]
     },
     {
       "code": "format-java",
-      "explain": "Java格式化 - Java代码格式化",
+      "description": "Java格式化 - Java代码格式化",
       "cmds": [
         "java格式化"
       ]
     },
     {
       "code": "format-csharp",
-      "explain": "C#格式化 - C#代码格式化",
+      "description": "C#格式化 - C#代码格式化",
       "cmds": [
-        "c#格式化",
-        "csharp格式化"
+        "c#格式化"
       ]
     },
     {
       "code": "format-php",
-      "explain": "PHP格式化 - PHP代码格式化",
+      "description": "PHP格式化 - PHP代码格式化",
       "cmds": [
         "php格式化"
       ]
     },
     {
       "code": "format-c",
-      "explain": "C语言格式化 - C/C++代码格式化",
+      "description": "C语言格式化 - C/C++代码格式化",
       "cmds": [
-        "c格式化",
-        "c++格式化",
-        "c语言格式化"
+        "c格式化"
       ]
     },
     {
       "code": "format-ruby",
-      "explain": "Ruby格式化 - Ruby代码格式化",
+      "description": "Ruby格式化 - Ruby代码格式化",
       "cmds": [
         "ruby格式化"
       ]
     },
     {
       "code": "format-perl",
-      "explain": "Perl格式化 - Perl代码格式化",
+      "description": "Perl格式化 - Perl代码格式化",
       "cmds": [
         "perl格式化"
       ]
     },
     {
       "code": "format-vbscript",
-      "explain": "VBScript格式化 - VBScript代码格式化",
+      "description": "VBScript格式化 - VBScript代码格式化",
       "cmds": [
-        "vbscript格式化",
-        "vbs格式化"
-      ]
-    },
-    {
-      "code": "json-tools",
-      "explain": "JSON工具 - 格式化、压缩、校验、转义、转换",
-      "cmds": [
-        "json",
-        "JSON",
-        "json格式化",
-        "json校验"
+        "vbscript格式化"
       ]
     },
     {
       "code": "base64",
-      "explain": "Base64编码/解码 - 对文本进行Base64编码或解码",
+      "description": "Base64编码/解码 - 对文本进行Base64编码或解码",
       "cmds": [
         "base64",
-        "Base64",
-        "base64编码",
-        "base64解码"
+        {
+          "type": "over",
+          "label": "Base64编码/解码",
+          "exclude": "/\\n/",
+          "minLength": 1,
+          "maxLength": 10000
+        }
       ]
     },
     {
       "code": "timestamp",
-      "explain": "时间戳转换 - 转换时间戳和日期时间",
+      "description": "时间戳转换 - 转换时间戳和日期时间",
       "cmds": [
         "时间戳",
-        "时间戳转换",
-        "timestamp"
+        {
+          "type": "regex",
+          "label": "时间戳转换",
+          "match": "/^\\d{10}$|^\\d{13}$/",
+          "minLength": 10,
+          "maxLength": 13
+        }
       ]
     },
     {
       "code": "hosts-manager",
-      "explain": "Hosts文件管理 - 查看、编辑和保存系统hosts文件",
+      "description": "Hosts文件管理 - 查看、编辑和保存系统hosts文件",
       "cmds": [
-        "hosts",
-        "hosts文件",
-        "修改hosts"
+        "hosts"
+      ]
+    },
+    {
+      "code": "route-manager",
+      "description": "路由设置 - 按项目管理并一键执行临时路由命令",
+      "cmds": [
+        "路由设置"
       ]
     }
-  ]
+  ],
+  "tools": {
+    "convert_case": {
+      "description": "转换文本格式：转换大小写（转大写、转小写、首字母大写），以及阿拉伯数字金额与财务大写金额互转",
+      "inputSchema": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "text": {
+            "type": "string",
+            "description": "要转换的文本"
+          },
+          "mode": {
+            "type": "string",
+            "enum": [
+              "upper",
+              "lower",
+              "capitalize",
+              "financial",
+              "arabic"
+            ],
+            "description": "转换模式：upper 转大写，lower 转小写，capitalize 每个单词首字母大写，financial 阿拉伯数字金额转财务大写，arabic 财务大写金额转阿拉伯数字"
+          }
+        },
+        "required": [
+          "text",
+          "mode"
+        ]
+      }
+    },
+    "format_json": {
+      "description": "处理 JSON 文本：格式化、压缩或校验格式",
+      "inputSchema": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "text": {
+            "type": "string",
+            "description": "要处理的 JSON 文本"
+          },
+          "mode": {
+            "type": "string",
+            "enum": [
+              "format",
+              "minify",
+              "validate"
+            ],
+            "description": "处理模式：format 格式化，minify 压缩，validate 校验格式"
+          }
+        },
+        "required": [
+          "text",
+          "mode"
+        ]
+      }
+    },
+    "format_code": {
+      "description": "格式化或压缩代码，支持 js、css、xml、sql、html、python、ruby、perl、csharp、java、c、php、vbscript；其中 js、css、xml、sql、html 的 minify 为真正压缩，其余语言的 minify 与 format 输出一致",
+      "inputSchema": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "code": {
+            "type": "string",
+            "description": "要格式化或压缩的代码文本"
+          },
+          "language": {
+            "type": "string",
+            "enum": [
+              "js",
+              "css",
+              "xml",
+              "sql",
+              "html",
+              "python",
+              "ruby",
+              "perl",
+              "csharp",
+              "java",
+              "c",
+              "php",
+              "vbscript"
+            ],
+            "description": "代码语言"
+          },
+          "mode": {
+            "type": "string",
+            "enum": [
+              "format",
+              "minify"
+            ],
+            "description": "处理模式：format 格式化，minify 压缩"
+          }
+        },
+        "required": [
+          "code",
+          "language",
+          "mode"
+        ]
+      }
+    },
+    "json_convert": {
+      "description": "JSON 与其他格式互转及字符串转义：支持 JSON 与 CSV、XML、YAML、Excel(TSV) 互转，以及 JSON 字符串转义/反转义",
+      "inputSchema": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "text": {
+            "type": "string",
+            "description": "要转换的文本（JSON 或 CSV/XML/YAML/Excel 文本）"
+          },
+          "mode": {
+            "type": "string",
+            "enum": [
+              "toCsv",
+              "fromCsv",
+              "toXml",
+              "fromXml",
+              "toYaml",
+              "fromYaml",
+              "toExcel",
+              "fromExcel",
+              "escape",
+              "unescape"
+            ],
+            "description": "转换模式：toCsv JSON转CSV，fromCsv CSV转JSON，toXml JSON转XML，fromXml XML转JSON，toYaml JSON转YAML，fromYaml YAML转JSON，toExcel JSON转Excel(TSV)，fromExcel Excel(TSV)转JSON，escape JSON字符串转义，unescape JSON字符串反转义"
+          }
+        },
+        "required": [
+          "text",
+          "mode"
+        ]
+      }
+    },
+    "base64_codec": {
+      "description": "对文本进行 Base64 编码或解码",
+      "inputSchema": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "text": {
+            "type": "string",
+            "description": "要编码或解码的文本"
+          },
+          "mode": {
+            "type": "string",
+            "enum": [
+              "encode",
+              "decode"
+            ],
+            "description": "处理模式：encode 编码，decode 解码"
+          }
+        },
+        "required": [
+          "text",
+          "mode"
+        ]
+      }
+    },
+    "convert_timestamp": {
+      "description": "时间戳与日期时间互转：输入 10 位/13 位时间戳或日期时间字符串，返回秒级时间戳、毫秒级时间戳、本地时间和 UTC 时间",
+      "inputSchema": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "value": {
+            "type": "string",
+            "description": "10 位或 13 位时间戳，或可解析的日期时间字符串"
+          }
+        },
+        "required": [
+          "value"
+        ]
+      }
+    }
+  }
 }

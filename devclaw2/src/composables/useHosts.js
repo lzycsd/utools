@@ -1,6 +1,7 @@
 import { ref, reactive } from 'vue'
 import { useNotification } from './useNotification'
 import { useToolUsage } from './useToolUsage'
+import { copyTextToClipboard } from './useUtools'
 
 const { showNotification } = useNotification()
 const { recordUsage } = useToolUsage()
@@ -29,19 +30,9 @@ export function useHosts() {
 
   function _detectHostsPath() {
     try {
-      if (typeof window.utoolsApi !== 'undefined') {
-        if (window.utoolsApi.getHostsPath) {
-          const p = window.utoolsApi.getHostsPath()
-          if (p) return p
-        }
-        if (window.utoolsApi.getPlatform) {
-          const info = window.utoolsApi.getPlatform()
-          if (info && info.platform === 'win32') {
-            return 'C:\\Windows\\System32\\drivers\\etc\\hosts'
-          } else if (info && (info.platform === 'darwin' || info.platform === 'linux')) {
-            return '/etc/hosts'
-          }
-        }
+      if (typeof window.utoolsApi !== 'undefined' && window.utoolsApi.getHostsPath) {
+        const p = window.utoolsApi.getHostsPath()
+        if (p) return p
       }
     } catch (e) {}
     const pf = (navigator.platform || navigator.userAgent || '').toLowerCase()
@@ -65,7 +56,7 @@ export function useHosts() {
       return
     }
 
-    if (typeof window.utoolsApi === 'undefined') {
+    if (typeof window.utoolsApi === 'undefined' || typeof window.utoolsApi.readHostsFile !== 'function') {
       hostsPermission.loaded = true
       hostsPermission.error = 'utoolsApi 不可用'
       showNotification('hosts', 'utoolsApi 不可用，请在 utools 环境中运行本工具', 'error')
@@ -73,7 +64,7 @@ export function useHosts() {
     }
 
     let perm
-    try { perm = window.utoolsApi.checkFilePermission(hostsFilePath.value) }
+    try { perm = window.utoolsApi.checkHostsPermission() }
     catch (e) {
       hostsPermission.loaded = true
       hostsPermission.error = '权限检查失败：' + e.message
@@ -93,7 +84,7 @@ export function useHosts() {
     }
 
     let content
-    try { content = window.utoolsApi.readFile(hostsFilePath.value) }
+    try { content = window.utoolsApi.readHostsFile() }
     catch (e) {
       showNotification('hosts', '读取 hosts 文件失败：' + e.message, 'error')
       return
@@ -122,7 +113,7 @@ export function useHosts() {
       return
     }
     let success = false
-    try { success = window.utoolsApi.writeFile(hostsFilePath.value, hostsContent.value) }
+    try { success = window.utoolsApi.writeHostsFile(hostsContent.value) }
     catch (e) {
       showNotification('hosts', '保存失败：' + e.message, 'error')
       return
@@ -145,7 +136,7 @@ export function useHosts() {
 
   function copyHostsContent() {
     if (hostsContent.value) {
-      navigator.clipboard.writeText(hostsContent.value).then(() => {
+      copyTextToClipboard(hostsContent.value).then(() => {
         showNotification('hosts', '内容已复制到剪贴板', 'success')
       }).catch(() => {
         showNotification('hosts', '复制失败', 'error')
@@ -188,9 +179,9 @@ export function useHosts() {
       showNotification('hosts', '追加内容不能为空', 'warning')
       return
     }
-    let current = hostsContent.value
-    if (current && !current.endsWith('\n')) current += '\n'
-    hostsContent.value = current + hostsAppendContent.value
+    let prefix = hostsAppendContent.value
+    if (prefix && !prefix.endsWith('\n')) prefix += '\n'
+    hostsContent.value = prefix + hostsContent.value
     hideHostsAppend()
     showNotification('hosts', '内容已追加到编辑器，请点击「保存」写入文件', 'success')
   }
@@ -200,9 +191,9 @@ export function useHosts() {
       showNotification('hosts', '追加内容不能为空', 'warning')
       return
     }
-    let current = hostsContent.value
-    if (current && !current.endsWith('\n')) current += '\n'
-    hostsContent.value = current + hostsAppendContent.value
+    let prefix = hostsAppendContent.value
+    if (prefix && !prefix.endsWith('\n')) prefix += '\n'
+    hostsContent.value = prefix + hostsContent.value
     hideHostsAppend()
     saveHostsFile()
   }
