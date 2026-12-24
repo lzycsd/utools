@@ -229,9 +229,9 @@
 </template>
 
 <script setup>
-import { computed, inject, onMounted, reactive, ref } from 'vue'
+import { computed, inject, onMounted, reactive, ref, watch } from 'vue'
 import { Route, Plus, Play, Pencil, Trash2, X, CircleCheck, AlertTriangle, Undo2, ClipboardPaste, Table } from 'lucide-vue-next'
-import { useNotification, copyTextToClipboard } from '@/composables'
+import { useNotification, copyTextToClipboard, pendingText } from '@/composables'
 import { useRoutes, parseRouteLines, routeCommandText } from '@/composables/useRoutes'
 import NotificationArea from './NotificationArea.vue'
 
@@ -590,6 +590,28 @@ function openImport() {
   importDialog.text = ''
   importDialog.error = ''
 }
+
+function applyPendingText() {
+  const pending = pendingText.value
+  if (!pending || pending.code !== 'route-manager' || typeof pending.text !== 'string') return
+  const text = pending.text
+  pendingText.value = null
+  loadRoutes()
+  if (activeProject.value) {
+    importDialog.visible = true
+    importDialog.text = text
+    importDialog.error = ''
+  } else {
+    projectDialog.visible = true
+    projectDialog.mode = 'create'
+    projectDialog.editingId = null
+    projectDialog.name = ''
+    projectDialog.initialText = text
+    projectDialog.error = ''
+    showNotification('route', '未找到项目，已预填路由命令，请先创建项目', 'info')
+  }
+}
+watch(pendingText, applyPendingText, { immediate: true, flush: 'post' })
 
 function confirmImport() {
   if (!activeProject.value) return

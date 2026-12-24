@@ -33,7 +33,8 @@ export const menuData = [
     icon: 'wrench',
     children: [
       { id: 'hosts', name: 'Hosts文件管理', icon: 'globe', tools: ['hostsTool'] },
-      { id: 'routes', name: '路由设置', icon: 'route', tools: ['routeTool'] }
+      { id: 'routes', name: '路由设置', icon: 'route', tools: ['routeTool'] },
+      { id: 'screenshot', name: '截图工具', icon: 'scissors', tools: ['screenshotTool'] }
     ]
   }
 ]
@@ -60,10 +61,11 @@ export const availableTools = [
   { id: 'timestampTool', name: '时间戳转换', icon: 'clock', parent: 'format' },
   { id: 'system', name: '系统修改合集', icon: 'wrench' },
   { id: 'hostsTool', name: 'Hosts文件管理', icon: 'globe', parent: 'system' },
-  { id: 'routeTool', name: '路由设置', icon: 'route', parent: 'system' }
+  { id: 'routeTool', name: '路由设置', icon: 'route', parent: 'system' },
+  { id: 'screenshotTool', name: '截图工具', icon: 'scissors', parent: 'system' }
 ]
 
-export const DEDICATED_PANELS = ['case', 'base64', 'timestamp', 'hosts', 'route', 'json']
+export const DEDICATED_PANELS = ['case', 'base64', 'timestamp', 'hosts', 'route', 'json', 'screenshot']
 
 export function getAllLeafItems() {
   const leaves = []

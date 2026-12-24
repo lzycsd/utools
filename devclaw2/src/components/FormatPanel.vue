@@ -13,9 +13,9 @@
 </template>
 
 <script setup>
-import { ref, computed, inject } from 'vue'
+import { ref, computed, inject, watch } from 'vue'
 import { formatJs, formatCss, formatXml, formatSql, formatHtml, formatSimple, formatBrace } from '@/utils'
-import { copyTextToClipboard } from '@/composables'
+import { copyTextToClipboard, pendingText } from '@/composables'
 import NotificationArea from './NotificationArea.vue'
 
 const props = defineProps({ subTool: String })
@@ -29,6 +29,14 @@ const currentTool = computed(() => {
   if (!props.subTool) return 'js'
   return props.subTool.replace(/Tool$/, '')
 })
+
+function applyPendingText() {
+  const pending = pendingText.value
+  if (!pending || typeof pending.text !== 'string' || !pending.code.startsWith('format-')) return
+  input.value = pending.text
+  pendingText.value = null
+}
+watch(pendingText, applyPendingText, { immediate: true, flush: 'post' })
 
 const placeholder = computed(() => {
   const map = { js: '输入JS', 'js-obfuscate': '输入JS', css: '输入CSS', xml: '输入XML', sql: '输入SQL', python: '输入Python', vbscript: '输入VBScript', ruby: '输入Ruby', perl: '输入Perl', csharp: '输入C#', java: '输入Java', php: '输入PHP', c: '输入C语言', html: '输入HTML' }

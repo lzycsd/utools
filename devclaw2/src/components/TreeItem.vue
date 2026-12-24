@@ -19,7 +19,7 @@
 
 <script setup>
 import { ref, computed, inject } from 'vue'
-import { ChevronRight, Star, Folder, FileText, ClipboardList, Wrench, Type, FileCode2, Lock, Palette, Database, Terminal, Diamond, Hash, Coffee, KeyRound, Clock, Globe, Braces, Route, CodeXml, ScrollText, Gem, FileTerminal, FileBraces, Cpu, CaseSensitive } from 'lucide-vue-next'
+import { ChevronRight, Star, Folder, FileText, ClipboardList, Wrench, Type, FileCode2, Lock, Palette, Database, Terminal, Diamond, Hash, Coffee, KeyRound, Clock, Globe, Braces, Route, CodeXml, ScrollText, Gem, FileTerminal, FileBraces, Cpu, CaseSensitive, Scissors } from 'lucide-vue-next'
 import { useToolUsage } from '@/composables'
 
 const ChevronRightIcon = ChevronRight
@@ -34,7 +34,7 @@ const iconMap = {
   'braces': Braces, 'folder': Folder, 'file-text': FileText,
   'folder-open': Folder, 'code-xml': CodeXml, 'scroll-text': ScrollText,
   'gem': Gem, 'file-terminal': FileTerminal, 'file-braces': FileBraces,
-  'cpu': Cpu, 'case-sensitive': CaseSensitive
+  'cpu': Cpu, 'case-sensitive': CaseSensitive, 'scissors': Scissors
 }
 
 const props = defineProps({

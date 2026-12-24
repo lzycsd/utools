@@ -4,6 +4,7 @@ const path = require('path');
 const os = require('os');
 const { execFileSync } = require('child_process');
 const { TextDecoder } = require('util');
+const createScreenshotBridge = require('./screenshot_bridge.js');
 
 function _isValidIPv4(value) {
   const v = String(value || '').trim();
@@ -377,3 +378,5 @@ window.utoolsApi = {
     return _runRouteCommands(payloads);
   }
 };
+
+Object.assign(window.utoolsApi, createScreenshotBridge({ utools, fs, path, os }));

@@ -1,7 +1,7 @@
 {
   "name": "DevClaw",
-  "version": "1.13.1",
-  "description": "DevClaw - 开发者工具集 · 电脑工具合集，包含大小写转换、格式化工具、Base64编码/解码、时间戳转换、Hosts文件管理、路由设置等功能",
+  "version": "1.18.0",
+  "description": "DevClaw - 开发者工具集 · 电脑工具合集，包含大小写转换、格式化工具、Base64编码/解码、时间戳转换、Hosts文件管理、路由设置、截图工具等功能",
   "author": "lzycs",
   "main": "index.html",
   "preload": "preload.js",
@@ -39,98 +39,196 @@
       "code": "format-js",
       "description": "JS压缩/格式化 - JavaScript代码格式化和压缩",
       "cmds": [
-        "js格式化"
+        "js格式化",
+        {
+          "type": "regex",
+          "label": "JS格式化",
+          "match": "/\\b(?:const|let|var)\\s+[A-Za-z_$][\\w$]*\\s*=|\\bfunction\\s+[A-Za-z_$][\\w$]*\\s*\\(|=>|console\\.\\w+\\s*\\(|^\\s*(?:import|export)\\s+/m",
+          "minLength": 5,
+          "maxLength": 20000
+        }
       ]
     },
     {
       "code": "format-js-obfuscate",
       "description": "JS混淆加密 - JavaScript代码混淆加密",
       "cmds": [
-        "js混淆"
+        "js混淆",
+        {
+          "type": "regex",
+          "label": "JS混淆",
+          "match": "/\\b(?:const|let|var)\\s+[A-Za-z_$][\\w$]*\\s*=|\\bfunction\\s+[A-Za-z_$][\\w$]*\\s*\\(|=>|console\\.\\w+\\s*\\(|^\\s*(?:import|export)\\s+/m",
+          "minLength": 5,
+          "maxLength": 20000
+        }
       ]
     },
     {
       "code": "format-css",
       "description": "CSS压缩/格式化 - CSS代码格式化和压缩",
       "cmds": [
-        "css格式化"
+        "css格式化",
+        {
+          "type": "regex",
+          "label": "CSS格式化",
+          "match": "/[.#]?[A-Za-z][\\w-]*(?:\\s*,\\s*[.#]?[A-Za-z][\\w-]*)*\\s*\\{[^{}]*[A-Za-z-]+\\s*:\\s*[^;{}\\n]+;?[^{}]*\\}/",
+          "minLength": 5,
+          "maxLength": 20000
+        }
       ]
     },
     {
       "code": "format-xml",
       "description": "XML排序/压缩/格式化 - XML代码格式化、压缩和排序",
       "cmds": [
-        "xml格式化"
+        "xml格式化",
+        {
+          "type": "regex",
+          "label": "XML格式化",
+          "match": "/^(?:\\s*<\\?xml[\\s\\S]*\\?>[\\s\\S]*|\\s*<(?!html\\b|head\\b|body\\b|div\\b|span\\b|p\\b|a\\b|ul\\b|ol\\b|li\\b|table\\b|form\\b|button\\b|input\\b|h[1-6]\\b|!doctype)[A-Za-z_][\\w:.-]*(?:\\s+[^<>]*)?>[\\s\\S]*<\\/[A-Za-z_][\\w:.-]*\\s*>)\\s*$/i",
+          "minLength": 5,
+          "maxLength": 20000
+        }
       ]
     },
     {
       "code": "format-sql",
       "description": "SQL压缩/格式化 - SQL语句格式化和压缩",
       "cmds": [
-        "sql格式化"
+        "sql格式化",
+        {
+          "type": "regex",
+          "label": "SQL格式化",
+          "match": "/^\\s*(?:select\\s+(?:distinct\\s+)?(?:\\*|[A-Za-z_][\\w$.]*(?:\\s*,\\s*[A-Za-z_][\\w$.]*)*)\\s+from\\s+[A-Za-z_][\\w$.]*|insert\\s+into\\s+[A-Za-z_][\\w$.]*|update\\s+[A-Za-z_][\\w$.]*\\s+set\\b|delete\\s+from\\s+[A-Za-z_][\\w$.]*|create\\s+(?:table|database|index|view|procedure|trigger)\\s+[A-Za-z_][\\w$.]*|alter\\s+table\\s+[A-Za-z_][\\w$.]*|drop\\s+(?:table|database|index|view|procedure|trigger)\\s+[A-Za-z_][\\w$.]*|with\\s+[A-Za-z_]\\w*\\s+as\\s*\\(|truncate\\s+table\\s+[A-Za-z_][\\w$.]*)[\\s\\S]*$/i",
+          "minLength": 5,
+          "maxLength": 20000
+        }
       ]
     },
     {
       "code": "format-python",
       "description": "Python格式化 - Python代码格式化",
       "cmds": [
-        "python格式化"
+        "python格式化",
+        {
+          "type": "regex",
+          "label": "Python格式化",
+          "match": "/^\\s*(?:def\\s+[A-Za-z_]\\w*\\s*\\([^)]*\\)\\s*:|class\\s+[A-Za-z_]\\w*(?:\\s*\\([^)]*\\))?\\s*:|from\\s+[\\w.]+\\s+import\\s+\\w+|import\\s+[\\w.]+(?:\\s+as\\s+\\w+)?\\s*$|if\\s+__name__\\s*==\\s*['\\\"]__main__['\\\"]\\s*:)/m",
+          "minLength": 5,
+          "maxLength": 20000
+        }
       ]
     },
     {
       "code": "format-html",
       "description": "HTML格式化 - HTML代码格式化和压缩",
       "cmds": [
-        "html格式化"
+        "html格式化",
+        {
+          "type": "regex",
+          "label": "HTML格式化",
+          "match": "/^\\s*(?:<!doctype\\s+html[\\s\\S]*<\\/html\\s*>|<html\\b[\\s\\S]*<\\/html\\s*>|<(?:head|body|div|span|section|article|header|footer|main|nav|ul|ol|li|table|form|button|input|a|p|h[1-6]|meta|link|script|style)\\b[^>]*>[\\s\\S]*<\\/[A-Za-z][\\w-]*\\s*>)/i",
+          "minLength": 5,
+          "maxLength": 20000
+        }
       ]
     },
     {
       "code": "format-java",
       "description": "Java格式化 - Java代码格式化",
       "cmds": [
-        "java格式化"
+        "java格式化",
+        {
+          "type": "regex",
+          "label": "Java格式化",
+          "match": "/(?:^\\s*package\\s+[\\w.]+\\s*;|^\\s*import\\s+java\\.[\\w.*]+\\s*;|\\bpublic\\s+static\\s+void\\s+main\\s*\\(|\\bpublic\\s+(?:final\\s+|abstract\\s+)?class\\s+\\w+[\\s\\S]*\\bextends\\b)/m",
+          "minLength": 5,
+          "maxLength": 20000
+        }
       ]
     },
     {
       "code": "format-csharp",
       "description": "C#格式化 - C#代码格式化",
       "cmds": [
-        "c#格式化"
+        "c#格式化",
+        {
+          "type": "regex",
+          "label": "C#格式化",
+          "match": "/(?:^\\s*using\\s+System(?:\\.\\w+)*\\s*;|\\bnamespace\\s+[A-Za-z_][\\w.]*\\s*\\{|\\bConsole\\.Write(?:Line)?\\s*\\(|\\bpublic\\s+(?:sealed\\s+|abstract\\s+)?class\\s+\\w+\\s*:\\s*\\w+)/m",
+          "minLength": 5,
+          "maxLength": 20000
+        }
       ]
     },
     {
       "code": "format-php",
       "description": "PHP格式化 - PHP代码格式化",
       "cmds": [
-        "php格式化"
+        "php格式化",
+        {
+          "type": "regex",
+          "label": "PHP格式化",
+          "match": "/^\\s*<\\?php\\b/i",
+          "minLength": 5,
+          "maxLength": 20000
+        }
       ]
     },
     {
       "code": "format-c",
       "description": "C语言格式化 - C/C++代码格式化",
       "cmds": [
-        "c格式化"
+        "c格式化",
+        {
+          "type": "regex",
+          "label": "C语言格式化",
+          "match": "/(?:^\\s*#\\s*include\\s*[<\\\"][^>\\\"]+[>\\\"]|\\b(?:int|void)\\s+main\\s*\\()/m",
+          "minLength": 5,
+          "maxLength": 20000
+        }
       ]
     },
     {
       "code": "format-ruby",
       "description": "Ruby格式化 - Ruby代码格式化",
       "cmds": [
-        "ruby格式化"
+        "ruby格式化",
+        {
+          "type": "regex",
+          "label": "Ruby格式化",
+          "match": "/^\\s*(?:def\\s+[A-Za-z_]\\w*[!?=]?(?:\\s*\\([^)]*\\)|\\s+[A-Za-z_]\\w*)?\\s*$|class\\s+[A-Z]\\w*(?:\\s*<\\s*[A-Z]\\w*)?\\s*$|module\\s+[A-Z]\\w*\\s*$|require(?:_relative)?\\s+['\\\"][^'\\\"]+['\\\"]|puts\\s+)/m",
+          "minLength": 5,
+          "maxLength": 20000
+        }
       ]
     },
     {
       "code": "format-perl",
       "description": "Perl格式化 - Perl代码格式化",
       "cmds": [
-        "perl格式化"
+        "perl格式化",
+        {
+          "type": "regex",
+          "label": "Perl格式化",
+          "match": "/^\\s*(?:use\\s+(?:strict|warnings|utf8)\\b[^;]*;|my\\s+[$@%]\\w+|our\\s+[$@%]\\w+|sub\\s+\\w+\\s*\\{|print\\s+[\\\"'])/m",
+          "minLength": 5,
+          "maxLength": 20000
+        }
       ]
     },
     {
       "code": "format-vbscript",
       "description": "VBScript格式化 - VBScript代码格式化",
       "cmds": [
-        "vbscript格式化"
+        "vbscript格式化",
+        {
+          "type": "regex",
+          "label": "VBScript格式化",
+          "match": "/^\\s*(?:option\\s+explicit|dim\\s+[A-Za-z_]\\w*(?:\\s*,\\s*[A-Za-z_]\\w*)*|sub\\s+[A-Za-z_]\\w*(?:\\s*\\([^)]*\\))?\\s*$|function\\s+[A-Za-z_]\\w*(?:\\s*\\([^)]*\\))?\\s*$|set\\s+[A-Za-z_]\\w*\\s*=\\s*(?:createobject|wscript)|wscript\\.)/im",
+          "minLength": 5,
+          "maxLength": 20000
+        }
       ]
     },
     {
@@ -158,6 +256,13 @@
           "match": "/^\\d{10}$|^\\d{13}$/",
           "minLength": 10,
           "maxLength": 13
+        },
+        {
+          "type": "regex",
+          "label": "日期转时间戳",
+          "match": "/^\\d{4}[-/]\\d{1,2}[-/]\\d{1,2}(?:[ T]\\d{1,2}:\\d{2}(?::\\d{2})?(?:\\.\\d{1,3})?(?:Z|[+-]\\d{2}:?\\d{2})?)?$/",
+          "minLength": 8,
+          "maxLength": 32
         }
       ]
     },
@@ -172,7 +277,41 @@
       "code": "route-manager",
       "description": "路由设置 - 按项目管理并一键执行临时路由命令",
       "cmds": [
-        "路由设置"
+        "路由设置",
+        {
+          "type": "regex",
+          "label": "路由设置",
+          "match": "/^\\s*route\\s+(?:add|delete)\\s+\\S[^\\n]*(?:\\r?\\n\\s*route\\s+(?:add|delete)\\s+\\S[^\\n]*)*\\s*$/i",
+          "minLength": 10,
+          "maxLength": 5000
+        }
+      ]
+    },
+    {
+      "code": "screenshot",
+      "description": "截图工具 - 区域截图、标注、置顶贴图与截图历史",
+      "cmds": [
+        "截图",
+        "截图工具",
+        "screenshot"
+      ]
+    },
+    {
+      "code": "screenshot-pin",
+      "description": "贴图 - 将剪贴板图片或文字置顶显示",
+      "cmds": [
+        "贴图",
+        {
+          "type": "img",
+          "label": "贴图"
+        },
+        {
+          "type": "over",
+          "label": "文字贴图",
+          "exclude": "/\\n/",
+          "minLength": 1,
+          "maxLength": 10000
+        }
       ]
     }
   ],

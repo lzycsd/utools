@@ -18,7 +18,7 @@
 
 <script setup>
 import { computed, inject } from 'vue'
-import { Flame, Star, Folder, FileText, ClipboardList, Wrench, Type, FileCode2, Lock, Palette, Database, Terminal, Diamond, Hash, Coffee, KeyRound, Clock, Globe, Braces, Route, CodeXml, ScrollText, Gem, FileTerminal, FileBraces, Cpu, CaseSensitive } from 'lucide-vue-next'
+import { Flame, Star, Folder, FileText, ClipboardList, Wrench, Type, FileCode2, Lock, Palette, Database, Terminal, Diamond, Hash, Coffee, KeyRound, Clock, Globe, Braces, Route, CodeXml, ScrollText, Gem, FileTerminal, FileBraces, Cpu, CaseSensitive, Scissors } from 'lucide-vue-next'
 import { getAllLeafItems } from '@/utils'
 
 const FlameIcon = Flame
@@ -33,7 +33,7 @@ const iconMap = {
   'braces': Braces, 'folder': Folder, 'file-text': FileText,
   'folder-open': Folder, 'code-xml': CodeXml, 'scroll-text': ScrollText,
   'gem': Gem, 'file-terminal': FileTerminal, 'file-braces': FileBraces,
-  'cpu': Cpu, 'case-sensitive': CaseSensitive
+  'cpu': Cpu, 'case-sensitive': CaseSensitive, 'scissors': Scissors
 }
 
 const props = defineProps({ favoritedIds: Set })

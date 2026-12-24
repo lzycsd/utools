@@ -2190,3 +2190,428 @@ html, body {
   display: flex;
   gap: 8px;
 }
+
+/* ==================== 截图工具 ==================== */
+.tool-panel[data-panel="screenshot"] {
+  height: auto;
+  flex: none;
+}
+.shot-panel {
+  gap: 10px;
+}
+.shot-hero {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 12px;
+  padding: 14px 16px;
+  border: 1px solid #e0e0e0;
+  border-radius: 6px;
+  background: linear-gradient(135deg, #f7fbff 0%, #f3f7ff 100%);
+}
+.shot-hero-left {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.shot-hero-title {
+  font-size: 15px;
+  font-weight: 600;
+  color: #1f2d3d;
+}
+.shot-hero-desc {
+  font-size: 12px;
+  color: #6b7280;
+  line-height: 1.6;
+}
+.shot-hotkey-row {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px 8px;
+  margin-top: 2px;
+  font-size: 11px;
+  color: #666;
+}
+.shot-hotkey-item b {
+  color: #1565c0;
+  font-family: 'Courier New', monospace;
+  font-weight: 600;
+}
+.shot-hotkey-divider {
+  width: 1px;
+  height: 12px;
+  background: #d5dbe3;
+}
+.shot-link-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  border: none;
+  background: transparent;
+  color: #1976d2;
+  font-size: 11px;
+  cursor: pointer;
+  padding: 1px 2px;
+}
+.shot-link-btn:hover {
+  text-decoration: underline;
+}
+.shot-icon-link {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 20px;
+  height: 20px;
+  border: 1px solid #d5dbe3;
+  border-radius: 3px;
+  background: #fff;
+  color: #666;
+  cursor: pointer;
+}
+.shot-icon-link:hover {
+  color: #1976d2;
+  border-color: #1976d2;
+}
+.shot-actions {
+  display: flex;
+  flex-direction: row;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: center;
+  justify-content: flex-start;
+}
+.shot-actions-row {
+  display: flex;
+  flex: 1;
+  min-width: 0;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.shot-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  padding: 5px 10px;
+  border: 1px solid #d5dbe3;
+  background: #fff;
+  color: #333;
+  font-size: 12px;
+  border-radius: 4px;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: all 0.15s;
+}
+.shot-btn:hover:not(:disabled) {
+  background: #f5f7fa;
+  border-color: #b9c2ce;
+}
+.shot-btn.primary {
+  background: #1976d2;
+  border-color: #1976d2;
+  color: #fff;
+}
+.shot-btn.primary:hover:not(:disabled) {
+  background: #1565c0;
+  border-color: #1565c0;
+}
+.shot-btn.primary.big {
+  padding: 9px 16px;
+  font-size: 14px;
+  font-weight: 600;
+}
+.shot-btn.small {
+  padding: 4px 8px;
+  font-size: 11px;
+}
+.shot-btn.danger {
+  color: #d93025;
+}
+.shot-btn.danger:hover:not(:disabled) {
+  background: #fff3f3;
+  border-color: #f3b7b3;
+  color: #c62828;
+}
+.shot-btn:disabled {
+  background: #f2f3f5;
+  color: #aaa;
+  border-color: #e3e6ea;
+  cursor: not-allowed;
+}
+.shot-pin-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 8px;
+  padding: 8px 12px;
+  border: 1px solid #e0e0e0;
+  border-radius: 5px;
+  background: #fafafa;
+  font-size: 12px;
+  color: #555;
+}
+.shot-pin-info {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+}
+.shot-pin-info b {
+  color: #1976d2;
+}
+.shot-pin-state {
+  color: #888;
+  font-size: 11px;
+}
+.shot-pin-actions {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+.shot-pin-tip {
+  font-size: 11px;
+  color: #999;
+  margin-left: 4px;
+}
+.shot-section {
+  border: 1px solid #e0e0e0;
+  border-radius: 5px;
+  overflow: hidden;
+  background: #fff;
+}
+.shot-section-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 9px 12px;
+  background: #f5f5f5;
+  cursor: pointer;
+  user-select: none;
+}
+.shot-section-header:hover {
+  background: #efefef;
+}
+.shot-section-title {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 12px;
+  font-weight: 600;
+  color: #444;
+}
+.shot-section-toggle {
+  font-size: 11px;
+  color: #888;
+  transition: transform 0.2s ease;
+}
+.shot-section-toggle.expanded {
+  transform: rotate(90deg);
+}
+.shot-settings-body {
+  padding: 10px 12px 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+  border-top: 1px solid #eee;
+}
+.shot-setting-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  font-size: 12px;
+  color: #555;
+}
+.shot-setting-row > label {
+  width: 190px;
+  flex-shrink: 0;
+}
+.shot-setting-control {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex: 1;
+  min-width: 0;
+}
+.shot-setting-control.wide {
+  min-width: 0;
+}
+.shot-dir-value {
+  flex: 1;
+  min-width: 0;
+  padding: 4px 8px;
+  border: 1px solid #ddd;
+  border-radius: 3px;
+  background: #fafafa;
+  font-size: 11px;
+  font-family: 'Courier New', monospace;
+  color: #333;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.shot-range {
+  width: 130px;
+  accent-color: #1976d2;
+  cursor: pointer;
+}
+.shot-setting-value {
+  width: 28px;
+  text-align: right;
+  font-size: 11px;
+  color: #666;
+  font-family: 'Courier New', monospace;
+}
+.shot-checkbox {
+  width: 15px;
+  height: 15px;
+  accent-color: #1976d2;
+  cursor: pointer;
+}
+.shot-history-section {
+  border: 1px solid #e0e0e0;
+  border-radius: 5px;
+  background: #fff;
+  overflow: hidden;
+}
+.shot-history-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 9px 12px;
+  background: #f5f5f5;
+  border-bottom: 1px solid #eee;
+  flex-wrap: wrap;
+}
+.shot-history-title {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 12px;
+  font-weight: 600;
+  color: #444;
+}
+.shot-history-count {
+  margin-left: 4px;
+  font-weight: 400;
+  font-size: 11px;
+  color: #999;
+  font-family: 'Courier New', monospace;
+}
+.shot-history-actions {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+.shot-history-empty {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  padding: 28px 12px;
+  color: #999;
+  font-size: 12px;
+}
+.shot-history-empty-sub {
+  font-size: 11px;
+  color: #aaa;
+}
+.shot-history-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(170px, 1fr));
+  gap: 10px;
+  padding: 12px;
+  max-height: 360px;
+  overflow-y: auto;
+}
+.shot-history-card {
+  border: 1px solid #e5e7eb;
+  border-radius: 5px;
+  overflow: hidden;
+  background: #fff;
+  display: flex;
+  flex-direction: column;
+  transition: box-shadow 0.15s, border-color 0.15s;
+}
+.shot-history-card:hover {
+  border-color: #bcd4f5;
+  box-shadow: 0 2px 10px rgba(25, 118, 210, 0.12);
+}
+.shot-history-thumb-wrap {
+  position: relative;
+  height: 104px;
+  background: #f3f4f6;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  overflow: hidden;
+}
+.shot-history-thumb {
+  max-width: 100%;
+  max-height: 100%;
+  object-fit: contain;
+  display: block;
+}
+.shot-history-thumb-empty {
+  color: #bbb;
+}
+.shot-history-dims {
+  position: absolute;
+  right: 4px;
+  bottom: 4px;
+  padding: 1px 5px;
+  border-radius: 3px;
+  background: rgba(20, 20, 20, 0.72);
+  color: #fff;
+  font-size: 10px;
+  font-family: 'Courier New', monospace;
+  line-height: 15px;
+}
+.shot-history-meta {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 6px 8px 7px;
+  border-top: 1px solid #f0f0f0;
+}
+.shot-history-time {
+  font-size: 10px;
+  color: #888;
+  font-family: 'Courier New', monospace;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.shot-history-item-actions {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+.shot-history-item-actions button {
+  flex: 1;
+  height: 24px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border: 1px solid #e0e0e0;
+  border-radius: 3px;
+  background: #fff;
+  color: #666;
+  cursor: pointer;
+}
+.shot-history-item-actions button:hover {
+  color: #1976d2;
+  border-color: #bcd4f5;
+  background: #f5f9ff;
+}
+.shot-history-item-actions button.danger:hover {
+  color: #d93025;
+  border-color: #f3b7b3;
+  background: #fff3f3;
+}
+

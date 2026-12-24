@@ -1,4 +1,5 @@
 import { ref } from 'vue'
+import { dispatchScreenshotCommand } from './useScreenshot'
 
 export const activeTool = ref('json')
 export const activeSubTool = ref(null)
@@ -24,7 +25,9 @@ export const FEATURE_ROUTE_MAP = {
   'base64': { tool: 'base64', sub: null },
   'timestamp': { tool: 'timestamp', sub: null },
   'hosts-manager': { tool: 'hosts', sub: null },
-  'route-manager': { tool: 'route', sub: null }
+  'route-manager': { tool: 'route', sub: null },
+  'screenshot': { tool: 'screenshot', sub: null },
+  'screenshot-pin': { tool: 'screenshot', sub: null }
 }
 
 export function applyFeatureRoute(code) {
@@ -38,7 +41,19 @@ export function applyFeatureRoute(code) {
 export function handlePluginEnter(action) {
   if (!action || !action.code) return
   applyFeatureRoute(action.code)
-  if ((action.type === 'over' || action.type === 'regex') && typeof action.payload === 'string') {
+  if (action.code === 'screenshot') {
+    dispatchScreenshotCommand('capture')
+  } else if (action.code === 'screenshot-pin') {
+    if (action.type === 'img' && typeof action.payload === 'string' && action.payload) {
+      dispatchScreenshotCommand('pin-image', { dataUrl: action.payload })
+    } else if (action.type === 'over' && typeof action.payload === 'string' && action.payload) {
+      dispatchScreenshotCommand('pin-text', { text: action.payload })
+    } else {
+      dispatchScreenshotCommand('pin-clipboard')
+    }
+  }
+  if (action.code !== 'screenshot-pin' && (action.type === 'over' || action.type === 'regex') && typeof action.payload === 'string') {
     pendingText.value = { code: action.code, text: action.payload, time: Date.now() }
   }
 }
+

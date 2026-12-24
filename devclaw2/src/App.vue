@@ -48,6 +48,7 @@
         <TimestampPanel v-else-if="activeTool === 'timestamp'" />
         <HostsPanel v-else-if="activeTool === 'hosts'" />
         <RoutePanel v-else-if="activeTool === 'route'" />
+        <ScreenshotPanel v-else-if="activeTool === 'screenshot'" />
       </div>
     </main>
   </div>
@@ -72,6 +73,7 @@ import Base64Panel from '@/components/Base64Panel.vue'
 import TimestampPanel from '@/components/TimestampPanel.vue'
 import HostsPanel from '@/components/HostsPanel.vue'
 import RoutePanel from '@/components/RoutePanel.vue'
+import ScreenshotPanel from '@/components/ScreenshotPanel.vue'
 import SettingsModal from '@/components/SettingsModal.vue'
 import PromptDialog from '@/components/PromptDialog.vue'
 import ConfirmDialog from '@/components/ConfirmDialog.vue'
